@@ -162,6 +162,8 @@
   .chip.sel { background: var(--accent); color: #fff; }
   .two { display: flex; gap: 8px; }
   .two button { flex: 1; border: 0; font-weight: 800; font-size: 1rem; padding: 13px 6px; border-radius: 12px; }
+  .two.extra { margin-top: 8px; }
+  .b-all { background: var(--surface); color: var(--accent); border: 2px solid var(--accent) !important; font-size: .9rem !important; }
   .b-sent { background: var(--status-normal); color: #fff; }
   .b-unsent { background: #eee3ea; color: var(--text-muted); }
   .b-save { background: var(--accent); color: #fff; }
@@ -192,7 +194,7 @@
     <button class="btn-main" id="addPhotoBtn">＋ 写真を追加</button>
     <button class="btn-sub" id="addVisitBtn">今日行った<br>（写真なし）</button>
   </div>
-  <input type="file" id="fileInput" accept="image/*" hidden>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
   <div id="recList"><p class="rec-msg">読み込み中です…</p></div>
 </div>
 
@@ -637,10 +639,20 @@
     applyMarkMode();
     var bt = $('sheetBtns'); bt.innerHTML = '';
     if (sheet.mode === 'add') {
-      var sv = textEl('button', 'b-save', '保存');
+      var left = addQueue.length;
+      var sv = textEl('button', 'b-save', left ? '保存して次へ（あと' + left + '枚）' : '保存');
       sv.addEventListener('click', saveAdd);
       bt.appendChild(sv);
+      // 何枚かまとめて選んだときは、残りを同じ日付・店・グレードで一度に保存できる（丸を付ける店は1枚ずつ）
+      if (left && !markOn()) {
+        var ex = document.createElement('div'); ex.className = 'two extra';
+        var all = textEl('button', 'b-all', 'この写真と残り' + left + '枚を同じ内容で保存');
+        all.addEventListener('click', saveAddAll);
+        ex.appendChild(all);
+        bt.parentNode.insertBefore(ex, bt.nextSibling);
+      }
       $('sheetHint').textContent = markOn() ? '写真の、登れた課題のスタートホールドをタップして丸を付けます（もう一度タップで外す）。'
+        : addTotal > 1 ? '全部登れたいちばん上のグレードを1つ押します（なくても可）。次の写真は日付・店・グレードを引き継ぎます。'
         : '課題を全部登れたいちばん上のグレードを1つ押します（選ばなくても保存できます）。';
     } else if (sheet.mode === 'visit') {
       var b = textEl('button', 'b-sent', '行った日として保存');
@@ -669,8 +681,19 @@
     $('sheetBg').hidden = false;
   }
   function closeSheet() { $('sheetBg').hidden = true; $('sheetImg').removeAttribute('src'); }
-  $('sheetClose').addEventListener('click', closeSheet);
-  $('sheetBg').addEventListener('click', function (e) { if (e.target === $('sheetBg')) closeSheet(); });
+  // ✕や外側を押して閉じたとき：まとめて選んだ写真の残りは追加しない
+  function cancelSheet() {
+    var left = sheet.mode === 'add' && addTotal > 1 ? addQueue.length + 1 : 0; // 今出ている写真も追加しない
+    addQueue = []; addTotal = 0;
+    closeSheet();
+    if (saving) { toast('保存中…', 0); return; }
+    var done = saveDone, failed = saveFailed;
+    saveDone = 0; saveFailed = 0;
+    var msg = (done ? done + '枚保存・' : '') + (failed ? failed + '枚保存できず・' : '') + (left ? '残りの' + left + '枚は追加しませんでした' : '');
+    if (msg) toast(msg.replace(/・$/, ''), 3500);
+  }
+  $('sheetClose').addEventListener('click', cancelSheet);
+  $('sheetBg').addEventListener('click', function (e) { if (e.target === $('sheetBg')) cancelSheet(); });
 
   // 写真を縮めてJPEGにする（maxは長い辺、squareなら真ん中を正方形に切る）
   function shrink(img, max, square, q) {
@@ -776,22 +799,64 @@
   $('rotR').addEventListener('click', function () { rotate(1); });
 
   $('addPhotoBtn').addEventListener('click', function () { $('fileInput').value = ''; $('fileInput').click(); });
-  $('fileInput').addEventListener('change', function () {
-    var f = this.files && this.files[0];
-    if (!f) return;
-    var url = URL.createObjectURL(f), img = new Image();
-    img.onload = function () {
-      sheet.image = shrink(img, FULL_PX, false, 0.82);
-      sheet.thumb = shrink(img, THUMB_PX, true, 0.7);
-      URL.revokeObjectURL(url);
-      sheet.store = lsGet(LS_LAST) || 'omiya'; sheet.grade = ''; sheet.item = null;
-      sheet.marks = []; sheet.ratio = (img.naturalWidth || 1) / (img.naturalHeight || 1);
-      $('sheetDate').value = todayIso();
+  // ---- 写真を何枚かまとめて追加（2026-12-04 追加） ----
+  // 選んだ写真を1枚ずつ確認画面に出す。次の写真は前の写真の日付・店・グレードを引き継ぐ
+  var addQueue = [], addTotal = 0, saving = 0, saveFailed = 0, saveDone = 0, saveChain = Promise.resolve();
+  function loadFile(f) {
+    return new Promise(function (ok, ng) {
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var r = { image: shrink(img, FULL_PX, false, 0.82), thumb: shrink(img, THUMB_PX, true, 0.7), ratio: (img.naturalWidth || 1) / (img.naturalHeight || 1) };
+        URL.revokeObjectURL(url); ok(r);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ng(); };
+      img.src = url;
+    });
+  }
+  function openNextAdd(carry) {
+    var f = addQueue.shift();
+    if (!f) { closeSheet(); if (saving) toast('保存中…', 0); return; }
+    var n = addTotal - addQueue.length;
+    loadFile(f).then(function (r) {
+      sheet.image = r.image; sheet.thumb = r.thumb; sheet.ratio = r.ratio;
+      sheet.store = carry ? carry.store : (lsGet(LS_LAST) || 'omiya');
+      sheet.grade = carry ? carry.grade : ''; sheet.item = null; sheet.marks = [];
+      $('sheetDate').value = carry ? carry.date : todayIso();
       $('sheetImg').hidden = false; $('sheetImg').classList.remove('loading'); $('sheetImg').src = sheet.image;
-      openSheet('add', 'スコアシートを追加');
-    };
-    img.onerror = function () { toast('この写真は読み込めませんでした'); };
-    img.src = url;
+      openSheet('add', 'スコアシートを追加' + (addTotal > 1 ? '（' + n + '/' + addTotal + '枚目）' : ''));
+      document.querySelector('#sheetBg .sheet').scrollTop = 0;
+    }).catch(function () {
+      toast(n + '枚目の写真は読み込めませんでした', 3000);
+      openNextAdd(carry);
+    });
+  }
+  // 保存は1枚ずつ順番に送る（同時に送ると保存先が混み合うため）
+  // src は { image, thumb } か、まだ読み込んでいない写真のファイル
+  function queueSave(src, rec) {
+    saving++;
+    saveChain = saveChain.then(function () {
+      return (src instanceof Blob ? loadFile(src) : Promise.resolve(src)).then(function (r) {
+        var thumb = r.thumb;
+        return api(null, Object.assign({ a: 'add', image: r.image, thumb: thumb }, rec)).then(function (j) { return { j: j, thumb: thumb }; });
+      }).then(function (o) {
+        var j = o.j, thumb = o.thumb;
+        rec.id = j.id; thumbMem[j.id] = thumb; lsSet(LS_TH + j.id, thumb);
+        DB.problems.push(rec); saveDbCache(); renderMine(); renderRec(); saveDone++;
+      }).catch(function () { saveFailed++; });
+    }).then(function () {
+      saving--;
+      if (saving) { if ($('sheetBg').hidden) toast('保存中…（あと' + saving + '枚）', 0); return; }
+      if (!$('sheetBg').hidden) return; // 次の写真を入力中なら、終わりの知らせは出さない（枚数は閉じたときにまとめて出す）
+      var done = saveDone, failed = saveFailed;
+      saveDone = 0; saveFailed = 0;
+      if (failed) toast(failed + '枚は保存できませんでした。もう一度追加してください', 4000);
+      else toast(done > 1 ? done + '枚保存しました' : '保存しました' + (gradeLabel(rec) ? '（' + gradeLabel(rec) + '）' : ''));
+    });
+  }
+  $('fileInput').addEventListener('change', function () {
+    addQueue = Array.prototype.slice.call(this.files || []);
+    addTotal = addQueue.length;
+    if (addTotal) openNextAdd(null);
   });
   $('addVisitBtn').addEventListener('click', function () {
     sheet.store = lsGet(LS_LAST) || 'omiya'; sheet.item = null;
@@ -838,15 +903,21 @@
     var isM = markOn();
     var marks = sheet.marks.map(function (k) { return [date, k[1], k[2]]; }); // 足すときの丸は、全部この日のもの
     var rec = { date: date, store: sheet.store, grade: isM ? writeMarks(sheet.ratio, marks) : sheet.grade, sent: true, period: isM ? '' : periodOf(sheet.store, date) };
-    var thumb = sheet.thumb;
     lsSet(LS_LAST, sheet.store);
+    queueSave({ image: sheet.image, thumb: sheet.thumb }, rec);
+    if (addQueue.length) openNextAdd({ date: date, store: sheet.store, grade: isM ? '' : sheet.grade });
+    else { addTotal = 0; closeSheet(); toast('保存中…', 0); }
+  }
+  // この写真と残りの写真を、同じ日付・店・グレードでまとめて保存する（丸を付ける店では使わない）
+  function saveAddAll() {
+    var date = $('sheetDate').value || todayIso(), store = sheet.store, grade = sheet.grade;
+    var files = addQueue; addQueue = []; addTotal = 0;
+    function recOf() { return { date: date, store: store, grade: grade, sent: true, period: periodOf(store, date) }; }
+    lsSet(LS_LAST, store);
+    queueSave({ image: sheet.image, thumb: sheet.thumb }, recOf());
+    files.forEach(function (f) { queueSave(f, recOf()); });
     closeSheet();
-    toast('保存中…', 0);
-    api(null, Object.assign({ a: 'add', image: sheet.image, thumb: thumb }, rec)).then(function (j) {
-      rec.id = j.id; thumbMem[j.id] = thumb; lsSet(LS_TH + j.id, thumb);
-      DB.problems.push(rec); saveDbCache(); renderMine(); renderRec();
-      toast('保存しました' + (gradeLabel(rec) ? '（' + gradeLabel(rec) + '）' : ''));
-    }).catch(function () { toast('保存できませんでした。もう一度追加してください', 4000); });
+    toast('保存中…（あと' + saving + '枚）', 0);
   }
   function saveVisit() {
     var date = $('sheetDate').value || todayIso(), store = sheet.store;
