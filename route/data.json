@@ -1,7 +1,7 @@
 {
   "stores": {
     "asakusa": {
-      "lastChecked": "2026-11-30 08:49",
+      "lastChecked": "2026-12-07 08:49",
       "nextRouteSet": {
         "startDate": "2026-12-06",
         "endDate": "2026-12-08",
@@ -15,7 +15,7 @@
       }
     },
     "ikebukuro": {
-      "lastChecked": "2026-11-30 08:49",
+      "lastChecked": "2026-12-07 08:49",
       "nextRouteSet": {
         "startDate": "2026-12-06",
         "endDate": "2026-12-08",
@@ -29,39 +29,49 @@
       }
     },
     "omiya": {
-      "lastChecked": "2026-11-30 08:49",
+      "lastChecked": "2026-12-07 08:49",
       "nextRouteSet": {
-        "startDate": "2026-11-29",
-        "endDate": "2026-12-01",
+        "startDate": "2027-01-03",
+        "endDate": "2027-01-05",
         "firstDayNote": "17:00〜 close",
         "lastDayNote": "18:30〜 open"
       },
-      "prevRouteSet": "2026-11-05",
+      "prevRouteSet": "2026-12-01",
       "regularHours": {
         "weekday": "10:00〜23:00",
         "weekend": "10:00〜21:00"
       }
     },
     "takadanobaba": {
-      "lastChecked": "2026-11-30 08:49",
+      "lastChecked": "2026-12-07 08:49",
       "nextRouteSet": {
-        "startDate": "2026-11-29",
-        "endDate": "2026-12-01",
+        "startDate": "2027-01-03",
+        "endDate": "2027-01-05",
         "firstDayNote": "17:00〜 close",
         "lastDayNote": "18:30〜 open"
       },
-      "prevRouteSet": "2026-11-05",
+      "prevRouteSet": "2026-12-01",
       "regularHours": {
         "weekday": "10:00〜22:45",
         "weekend": "10:00〜21:00"
+      },
+      "notice": {
+        "date": "2026-12-28",
+        "label": "貸切利用のため18:00 close"
       }
     },
     "shinjuku": {
-      "lastChecked": "2026-11-30 08:49",
+      "lastChecked": "2026-12-07 08:49",
       "prevRouteSet": "2026-11-25",
       "regularHours": {
         "weekday": "10:00〜23:00",
         "weekend": "10:00〜21:00"
+      },
+      "nextRouteSet": {
+        "startDate": "2026-12-20",
+        "endDate": "2026-12-22",
+        "firstDayNote": "17:00〜 close",
+        "lastDayNote": "18:30〜 open"
       }
     }
   }
