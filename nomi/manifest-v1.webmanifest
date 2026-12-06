@@ -1,0 +1,1 @@
+{"name": "武蔵浦和のみ歩き帳", "short_name": "のみ歩き帳", "start_url": "./", "display": "standalone", "background_color": "#fbf8f2", "theme_color": "#f6efe2", "icons": [{"src": "icon-v1-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-v1-512.png", "sizes": "512x512", "type": "image/png"}]}
