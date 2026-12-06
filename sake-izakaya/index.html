@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ノボロック帰りの日本酒</title>
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="帰りの日本酒">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-v1-180.png">
+<link rel="icon" href="icon-v1-180.png">
+<link rel="manifest" href="manifest-v1.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* 酒屋の品書き・木札の帳面。白い紙・藍・朱の三色。明るい配色だけ。 */
+:root{color-scheme:light;--bg:#fbfaf6;--card:#fff;--ai:#1f3a5f;--ai2:#2c5282;--shu:#c0392b;--ink:#1c1c1c;--sub:#5d5a54;--line:#dcd6c8;--wood:#f3e7cf;--woodline:#d8c39b;--pale:#eef2f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho B1","Yu Mincho",serif;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.top{background:var(--ai);color:#fff;padding:calc(env(safe-area-inset-top) + clamp(28px,4vw,44px)) max(5vw,16px,env(safe-area-inset-right)) clamp(22px,3vw,34px)}
+.wrap{max-width:1240px;margin:0 auto}
+.th{display:flex;align-items:flex-start;gap:12px}
+.th h1{flex:1;font-size:clamp(28px,5vw,46px);text-wrap:balance}
+.gear{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.5);border-radius:8px;background:transparent;color:#fff;white-space:nowrap}
+.top p{margin:8px 0 0;color:#dbe4f0;max-width:62ch}
+.sync{font-size:13px;color:#dbe4f0;margin-top:6px}
+.sync.warn{color:#ffd9a8}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:20px}
+.tag{background:var(--wood);color:var(--ink);border:1px solid var(--woodline);border-radius:6px;padding:12px 12px 14px;text-align:left;box-shadow:0 3px 0 #0d2340;position:relative;min-height:118px;display:flex;flex-direction:column;gap:4px}
+.tag::before{content:"";position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--ai);opacity:.35}
+.tag .ar{font-family:"Shippori Mincho B1",serif;font-size:22px;font-weight:800;color:var(--ai)}
+.tag .nm{font-size:13px;font-weight:700;line-height:1.4}
+.tag .hr{font-size:13px;color:var(--sub);margin-top:auto}
+.tag.on{background:#fff;outline:3px solid var(--shu)}
+.tag .off{font-size:13px;color:var(--shu);font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:rgba(251,250,246,.96);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.chip.on{background:var(--ai);border-color:var(--ai);color:#fff}
+.q{flex:1 1 200px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.sel{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.add{min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--shu);color:#fff;font-weight:700;white-space:nowrap}
+main{padding:20px max(5vw,16px) 56px}
+.status{color:var(--sub);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card.main{border-top:5px solid var(--shu)}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.b{padding:2px 10px;border-radius:12px;background:var(--pale);color:var(--ai);font-weight:700;white-space:nowrap}
+.b.m{background:var(--shu);color:#fff}
+.b.v{background:#e7f1e9;color:#25603a}
+.b.x{background:#fbe9e6;color:var(--shu)}
+.card h3{font-size:21px}
+.kana{font-size:13px;color:var(--sub);margin-top:-6px}
+.why{margin:0}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mt{font-size:13px;color:var(--sub)}
+.mt b{display:block;color:var(--ink);font-size:14px;white-space:nowrap}
+.dots{display:flex;gap:3px;margin-top:3px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.f{background:var(--ai2)}
+dl{margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:14px}
+dt{color:var(--sub);white-space:nowrap}dd{margin:0}.nw{white-space:nowrap}
+.warn{font-size:14px;background:#fdf6ec;border-left:3px solid #d99a3a;padding:8px 10px;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.links a{color:var(--ai2)}
+.visits{font-size:14px;border-top:1px dashed var(--line);padding-top:8px}
+.visits ul{margin:4px 0 0;padding:0;list-style:none}
+.visits li{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.visits li span:first-child{white-space:nowrap;font-weight:700}
+.visits li span:nth-child(2){flex:1}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.op{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.op.p{background:var(--ai);border-color:var(--ai);color:#fff}
+.mini{border:0;background:none;color:var(--sub);text-decoration:underline;padding:0 4px;min-height:32px;font-size:13px}
+.empty{padding:40px 16px;text-align:center;color:var(--sub);border:1px dashed var(--line);border-radius:10px}
+.ov{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 4vh) 12px 4vh;z-index:20;overflow-y:auto}
+.ov.on{display:flex}
+.dlg{background:#fff;border-radius:12px;width:min(640px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-size:24px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--sub)}
+.fld input,.fld select,.fld textarea{color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.dlg .ops{justify-content:flex-end}
+.note{font-size:14px;color:var(--sub);margin:0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+footer{padding:0 max(5vw,16px) calc(env(safe-area-inset-bottom) + 40px);color:var(--sub);font-size:13px}
+.ver{float:right;margin-left:12px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1000px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tag{min-height:100px}.bar{position:static}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="th"><h1>ノボロック帰りの日本酒</h1><button class="gear" id="setBtn" type="button">設定</button></div>
+<p>赤羽・浅草・池袋・大宮・新宿・高田馬場で、ひとりで入りやすく、手ごろで、日本酒の種類が多い店の帳面です。</p>
+<div class="sync" id="sync"></div>
+<div class="board" id="board"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<div class="chips" id="chips"></div>
+<input class="q" id="q" type="search" placeholder="店名・住所・メモで探す" aria-label="検索">
+<select class="sel" id="flt" aria-label="絞り込み">
+<option value="all">すべての店</option><option value="main">本命だけ</option><option value="went">行った店</option><option value="yet">まだ行っていない店</option><option value="open">今日が定休日でない店</option>
+</select>
+<button class="add" id="addBtn" type="button">＋ 店を追加</button>
+</div></div>
+<main><div class="wrap">
+<p class="status" id="status">読み込んでいます…</p>
+<div class="grid" id="grid"></div>
+</div></main>
+<footer><div class="wrap">
+<span class="ver">v1</span>
+営業時間・ラストオーダー（LO）は、ぐるなび・ホットペッパー・Retty・食べログ・ヒトサラ・Time Out などの掲載情報です。店の公式サイトで確かめられた店はありません。行く前に電話かGoogleマップで確認してください。「静かさ」などの目安は、掲載情報と紹介記事から付けたものです。
+</div></footer>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const AREAS=["赤羽","浅草","池袋","大宮","新宿","高田馬場"];
+const SC={kind:["ふつう","多い","とても多い"],price:["ふつう","安い","とても安い"],calm:["にぎやか","ふつう","静か"]};
+const SL={kind:"種類",price:"値段",calm:"静かさ"};
+const WD="日月火水木金土";
+const K={data:"nbs-data",q:"nbs-queue",cfg:"nbs-cfg",sync:"nbs-synced"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nw=s=>esc(s).replace(/(\d{1,2}:\d{2}(?:〜\d{1,2}:\d{2})?)/g,'<span class="nw">$1</span>');
+const now=new Date();const W=WD[now.getDay()];
+const pad=n=>String(n).padStart(2,"0");
+const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const jd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");if(!m)return esc(s);const d=new Date(+m[1],+m[2]-1,+m[3]);return `${+m[1]}年${+m[2]}月${+m[3]}日(${WD[d.getDay()]})`};
+const closedToday=s=>!!s.off&&(s.off.includes(W+"曜")||new RegExp("(^|[・、（(])"+W+"([・、）)]|$)").test(s.off));
+const gm=s=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.name+" "+(s.addr||s.area||""));
+const host=u=>{try{const h=new URL(u).hostname;return h.includes("gnavi")||h.includes("gurunavi")?"ぐるなび":h.includes("hotpepper")?"ホットペッパー":h.includes("retty")?"Retty":h.includes("tabelog")?"食べログ":h.includes("timeout")?"Time Out":h.includes("aumo")?"aumo":h.includes("hitosara")?"ヒトサラ":h}catch(e){return "リンク"}};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let D=ld(K.data,null),Q=ld(K.q,[]),CFG=ld(K.cfg,null),area="all",q="",flt="all",busy=false,lastErr="";
+{const m=location.hash.match(/c=([^.&]+)\.([^&]+)/);if(m){CFG={id:m[1],k:m[2]};sv(K.cfg,CFG);history.replaceState(null,"",location.pathname)}}
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
+const shops=()=>D?D.shops:[];
+const visitsOf=id=>(D?D.visits:[]).filter(v=>v.shop===id).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+function areaList(){const ex=[...new Set(shops().map(s=>s.area).filter(Boolean))];return [...AREAS,...ex.filter(a=>!AREAS.includes(a)).sort((a,b)=>a.localeCompare(b,"ja"))]}
+function sorted(){const al=areaList();return [...shops()].sort((a,b)=>al.indexOf(a.area)-al.indexOf(b.area)||(b.main?1:0)-(a.main?1:0)||(a.kana||a.name).localeCompare(b.kana||b.name,"ja"))}
+function meter(k,v){const i=Math.max(0,SC[k].indexOf(v));return `<div class="mt">${SL[k]}<b>${esc(v||"—")}</b><div class="dots">${[0,1,2].map(n=>`<i class="${n<=i&&v?"f":""}"></i>`).join("")}</div></div>`}
+
+function syncLine(){
+  const e=$("#sync");e.classList.remove("warn");
+  if(!CFG){e.textContent="まだスプレッドシートにつないでいません。記録はこの端末に残り、つないだときにまとめて送ります。";e.classList.add("warn");return}
+  if(busy){e.textContent="スプレッドシートと同期しています…";return}
+  if(lastErr){e.textContent=`同期できませんでした（${lastErr}）。未送信 ${Q.length}件はこの端末に残っています。`;e.classList.add("warn");return}
+  const t=ld(K.sync,"");e.textContent=Q.length?`未送信 ${Q.length}件`:(t?`スプレッドシートと同期済み（${t}）`:"")}
+function renderBoard(){
+  $("#board").innerHTML=AREAS.map(a=>{
+    const list=shops().filter(s=>s.area===a);const m=list.find(s=>s.main)||list[0];
+    return `<button class="tag${area===a?" on":""}" type="button" data-a="${esc(a)}"><span class="ar">${esc(a)}</span><span class="nm">${m?esc(m.name.replace(/（[^）]*）/g,"")):"まだ店がありません"}</span>${m&&closedToday(m)?`<span class="off">今日(${W})は定休日かも</span>`:""}<span class="hr">${list.length}店</span></button>`}).join("");
+  $("#chips").innerHTML=["all",...areaList()].map(a=>`<button class="chip${area===a?" on":""}" type="button" data-a="${esc(a)}">${a==="all"?"すべて":esc(a)}</button>`).join("");
+}
+function card(s){
+  const v=visitsOf(s.id);
+  const src=(s.src||[]).filter(x=>/^https:\/\//.test(x.url||""));
+  return `<article class="card${s.main?" main":""}">
+<div class="hd"><span class="b">${esc(s.area)}</span>${s.main?`<span class="b m">本命</span>`:`<span class="b">次点</span>`}${v.length?`<span class="b v">行った ${v.length}回</span>`:""}${closedToday(s)?`<span class="b x">今日(${W})は定休日かも</span>`:""}</div>
+<h3>${esc(s.name)}</h3>${s.kana?`<div class="kana">${esc(s.kana)}</div>`:""}
+${s.why?`<p class="why">${esc(s.why)}</p>`:""}
+<div class="meters">${meter("kind",s.kind)}${meter("price",s.price)}${meter("calm",s.calm)}</div>
+<dl><dt>住所</dt><dd>${esc(s.addr||"—")}</dd><dt>営業時間</dt><dd>${nw(s.hours||"—")}</dd><dt>LO</dt><dd>${nw(s.lo||"—")}</dd><dt>定休日</dt><dd>${esc(s.off||"—")}</dd></dl>
+${s.warn?`<p class="warn">${esc(s.warn)}</p>`:""}
+<div class="links"><a href="${esc(gm(s))}" target="_blank" rel="noopener">Googleマップで開く</a>${src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||host(x.url))}</a>`).join("")}</div>
+${v.length?`<div class="visits">行った記録<ul>${v.map(x=>`<li><span>${jd(x.date)}</span><span>${+x.rate?"★".repeat(+x.rate)+" ":""}${esc(x.memo)}</span><button class="mini" type="button" data-dv="${esc(x.id)}">消す</button></li>`).join("")}</ul></div>`:""}
+<div class="ops"><button class="op p" type="button" data-visit="${esc(s.id)}">行った記録をつける</button><button class="op" type="button" data-edit="${esc(s.id)}">直す</button><button class="op" type="button" data-del="${esc(s.id)}">消す</button></div>
+</article>`}
+function render(){
+  renderBoard();syncLine();
+  if(!D){$("#grid").innerHTML="";return}
+  const k=q.trim().toLowerCase();
+  const list=sorted().filter(s=>{const vs=visitsOf(s.id);return (area==="all"||s.area===area)
+    &&(flt==="all"||(flt==="main"&&s.main)||(flt==="went"&&vs.length)||(flt==="yet"&&!vs.length)||(flt==="open"&&!closedToday(s)))
+    &&(!k||[s.name,s.kana,s.addr,s.why,s.warn,...vs.map(v=>v.memo)].join(" ").toLowerCase().includes(k))});
+  $("#grid").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${shops().length?"条件に合う店がありません。絞り込みをゆるめてください。":"まだ店がありません。「＋ 店を追加」から入れてください。"}</div>`;
+  $("#status").textContent=`${list.length}店を表示（全${shops().length}店）・今日は${jd(today)}`;
+}
+
+// ---- 保存と同期 ----
+function apply(op){
+  if(op.a==="shop"){const i=D.shops.findIndex(s=>s.id===op.s.id);i<0?D.shops.push(op.s):D.shops[i]=op.s}
+  if(op.a==="delShop"){D.shops=D.shops.filter(s=>s.id!==op.id);D.visits=D.visits.filter(v=>v.shop!==op.id)}
+  if(op.a==="visit"){const i=D.visits.findIndex(v=>v.id===op.v.id);i<0?D.visits.push(op.v):D.visits[i]=op.v}
+  if(op.a==="delVisit")D.visits=D.visits.filter(v=>v.id!==op.id);
+}
+function change(op,msg){apply(op);Q.push(op);sv(K.data,D);sv(K.q,Q);closeDlg();render();toast(msg);sync()}
+const api=()=>"https://script.google.com/macros/s/"+CFG.id+"/exec";
+const post=ops=>fetch(api(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:CFG.k,ops})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||"送信")});
+const get=()=>fetch(api()+"?k="+encodeURIComponent(CFG.k)).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||"読み込み");return j});
+async function sync(){
+  if(!CFG||busy)return;busy=true;lastErr="";syncLine();
+  try{
+    let j=await get();
+    if(!j.shops.length&&D&&D.shops.length){
+      // スプレッドシートが空なら、この端末の店と記録をまとめて送る（未送信分も含まれている）
+      const ops=[...D.shops.map(s=>({a:"shop",s})),...D.visits.map(v=>({a:"visit",v}))];
+      for(let i=0;i<ops.length;i+=40)await post(ops.slice(i,i+40));
+      Q=[];sv(K.q,Q);j=await get();
+    }else if(Q.length){
+      while(Q.length){const part=Q.slice(0,40);await post(part);Q=Q.slice(part.length);sv(K.q,Q)}
+      j=await get();
+    }
+    D={shops:j.shops,visits:j.visits};sv(K.data,D);
+    const t=new Date();sv(K.sync,`${t.getMonth()+1}月${t.getDate()}日 ${pad(t.getHours())}:${pad(t.getMinutes())}`);
+  }catch(e){lastErr=String(e&&e.message||e).includes("token")?"合言葉が違います":"電波か設定を確かめてください"}
+  busy=false;render();
+}
+
+// ---- 画面 ----
+function openDlg(html){$("#dlg").innerHTML=html;$("#ov").classList.add("on");const f=$("#dlg").querySelector("input,select,textarea,button");f&&f.focus()}
+function closeDlg(){$("#ov").classList.remove("on");$("#dlg").innerHTML=""}
+const opt=(arr,v)=>arr.map(a=>`<option${a===v?" selected":""}>${esc(a)}</option>`).join("");
+function editForm(s){
+  const isNew=!s;s=s||{area:area==="all"?"赤羽":area,kind:"多い",price:"安い",calm:"ふつう",src:[]};
+  openDlg(`<h2>${isNew?"店を追加":"店を直す"}</h2>
+<form id="f">
+<div class="row"><label class="fld">街<input name="area" list="al" required value="${esc(s.area)}"></label><label class="fld">本命にする<select name="main"><option value="0">次点</option><option value="1"${s.main?" selected":""}>本命</option></select></label></div>
+<datalist id="al">${areaList().map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
+<label class="fld">店名<input name="name" required value="${esc(s.name)}"></label>
+<label class="fld">よみがな（並べ替えに使います）<input name="kana" value="${esc(s.kana)}"></label>
+<label class="fld">おすすめの理由<textarea name="why" rows="3">${esc(s.why)}</textarea></label>
+<div class="row"><label class="fld">種類<select name="kind">${opt(SC.kind,s.kind)}</select></label><label class="fld">値段<select name="price">${opt(SC.price,s.price)}</select></label><label class="fld">静かさ<select name="calm">${opt(SC.calm,s.calm)}</select></label></div>
+<label class="fld">住所<input name="addr" value="${esc(s.addr)}"></label>
+<div class="row"><label class="fld">営業時間<input name="hours" value="${esc(s.hours)}"></label><label class="fld">LO<input name="lo" value="${esc(s.lo)}"></label></div>
+<label class="fld">定休日（例: 日曜・祝日）<input name="off" value="${esc(s.off)}"></label>
+<label class="fld">気をつけること<textarea name="warn" rows="2">${esc(s.warn)}</textarea></label>
+<label class="fld">参考リンク（https で始まるURLを1行に1つ）<textarea name="src" rows="2">${esc((s.src||[]).map(x=>x.url).join("\n"))}</textarea></label>
+<div class="ops"><button class="op" type="button" data-close>やめる</button><button class="op p" type="submit">保存する</button></div>
+</form>`);
+  $("#f").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    const old=s.src||[];const src=d.src.split(/\s+/).filter(u=>/^https:\/\//.test(u)).map(u=>({url:u,label:(old.find(x=>x.url===u)||{}).label||host(u)}));
+    change({a:"shop",s:{id:s.id||uid("s"),area:d.area.trim(),main:d.main==="1",name:d.name.trim(),kana:d.kana.trim(),genre:s.genre||"日本酒",why:d.why.trim(),kind:d.kind,price:d.price,calm:d.calm,addr:d.addr.trim(),hours:d.hours.trim(),lo:d.lo.trim(),off:d.off.trim(),warn:d.warn.trim(),src}},isNew?"追加しました":"直しました")})}
+function visitForm(s){
+  openDlg(`<h2>${esc(s.name)} に行った</h2><form id="f">
+<div class="row"><label class="fld">行った日<input type="date" name="date" required value="${today}"></label><label class="fld">評価<select name="rate"><option value="0">なし</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div>
+<label class="fld">感想・飲んだお酒<textarea name="memo" rows="4" placeholder="例: 純米吟醸を3種飲み比べた。カウンターが空いていた。"></textarea></label>
+<div class="ops"><button class="op" type="button" data-close>やめる</button><button class="op p" type="submit">記録する</button></div></form>`);
+  $("#f").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    change({a:"visit",v:{id:uid("v"),shop:s.id,shopName:s.name,date:d.date,rate:+d.rate||0,memo:d.memo.trim()}},"記録しました")})}
+function confirmDlg(title,body,fn){openDlg(`<h2>${title}</h2><p class="note">${body}</p><div class="ops"><button class="op" type="button" data-close>やめる</button><button class="op p" type="button" id="yes">消す</button></div>`);$("#yes").addEventListener("click",fn)}
+function setForm(){
+  openDlg(`<h2>設定</h2>
+<p class="note">${CFG?"スプレッドシートにつないでいます。":"まだスプレッドシートにつないでいません。"}未送信の記録: ${Q.length}件</p>
+<label class="fld">設定リンク（Claudeから受け取った、#c= で始まる部分を含むリンク）<input id="link" placeholder="https://…#c=…"></label>
+<div class="ops"><button class="op" type="button" id="doLink">つなぐ</button><button class="op" type="button" id="doSync"${CFG?"":" disabled"}>今すぐ同期</button><button class="op" type="button" id="doCopy">店データをコピー</button></div>
+<p class="note">ホーム画面から開いたアプリは、Safariとは保存場所が別です。設定リンクはSafariで開かずに、このアプリの中に貼ってください。</p>
+<div class="ops"><button class="op p" type="button" data-close>閉じる</button></div>`);
+  $("#doLink").addEventListener("click",()=>{const m=$("#link").value.match(/c=([^.&\s]+)\.([^&\s]+)/);if(!m){toast("設定リンクの形ではありません");return}
+    CFG={id:m[1],k:m[2]};sv(K.cfg,CFG);closeDlg();toast("つなぎました。同期します");sync()});
+  $("#doSync").addEventListener("click",()=>{closeDlg();sync()});
+  $("#doCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D,null,1));toast("コピーしました")}catch(e){toast("コピーできませんでした")}});
+}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.a){area=(area===t.dataset.a&&t.classList.contains("tag"))?"all":t.dataset.a;render();return}
+  if("close" in t.dataset){closeDlg();return}
+  const f=id=>shops().find(s=>s.id===id);
+  if(t.dataset.edit)editForm(f(t.dataset.edit));
+  if(t.dataset.visit)visitForm(f(t.dataset.visit));
+  if(t.dataset.del){const s=f(t.dataset.del);confirmDlg(`「${esc(s.name)}」を消しますか`,"行った記録もいっしょに消えます。",()=>change({a:"delShop",id:s.id},"消しました"))}
+  if(t.dataset.dv){const id=t.dataset.dv;confirmDlg("この記録を消しますか","元に戻せません。",()=>change({a:"delVisit",id},"記録を消しました"))}
+});
+$("#addBtn").addEventListener("click",()=>editForm(null));
+$("#setBtn").addEventListener("click",setForm);
+$("#q").addEventListener("input",e=>{q=e.target.value;render()});
+$("#flt").addEventListener("change",e=>{flt=e.target.value;render()});
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeDlg()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDlg()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+
+(async()=>{
+  if(!D){try{const r=await fetch("shops.json",{cache:"no-store"});D={shops:await r.json(),visits:[]};sv(K.data,D)}catch(e){D={shops:[],visits:[]}}}
+  render();sync();
+})();
+}
+</script>
+</body>
+</html>
