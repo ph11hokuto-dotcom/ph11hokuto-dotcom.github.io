@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="練習と技の手帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3e4c8">
+<link rel="apple-touch-icon" href="icon-boulder-v1-180.png">
+<link rel="icon" href="icon-boulder-v1-180.png">
+<title>ボルダリング 練習と技の手帳</title>
+<meta name="claude:search" content="ボルダリングの上達に役立つテクニックとトレーニングを、YouTubeの解説動画や記事から集めて整理した手帳ページ。足の技術（エッジ・トウフック・ヒールフック）、体の使い方、オープンハンド、練習ドリルの表、壁の外のトレーニング、ケガ予防、次の練習で試すチェックリストが載っている。クライミングの技術解説、練習メニュー集。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ジムの壁ぎわに貼ってある、手書き感のない実用的な技の手帳
+   IDEA: ジムのホールドとカラーテープ。各章はテープの色で区別する
+   PICTURE: クライミングシューズの側面図に、使う部位の印を付けたもの
+   COLOUR and TYPE: 白地＋合板色の帯、テープ色（青・黄・ピンク・緑）、Zen Kaku Gothic New
+   LAYOUT: 上に結論と靴の図、下は章ごとのカード、表、チェックリスト、出典 */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1b1f23;--sub:#555d66;--ply:#f3e4c8;--ply2:#e7cfa3;--blue:#2563c9;--yel:#f2b705;--pink:#d9467a;--grn:#2c9a62;--line:#e3e0da}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{padding-top:calc(env(safe-area-inset-top,0px) + 2.6rem)}
+.ver{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 8px);font-size:12px;color:#555d66}
+.wrap{max-width:1180px;margin:0 auto}
+h1{word-break:keep-all;font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,32px);line-height:1.2;margin:0 0 6px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px;line-height:1.4}
+p{margin:0 0 10px}
+.lead{color:var(--sub);margin-bottom:22px;max-width:46em}
+.hero{background:var(--ply);border-bottom:6px solid var(--ply2)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.meta{font-size:14px;color:var(--sub);margin-bottom:18px}
+.three{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.three li{background:#fff;border-radius:12px;padding:12px 14px 12px 52px;position:relative;box-shadow:0 1px 0 var(--ply2)}
+.three li b{display:block}
+.three li span{font-size:15px;color:var(--sub)}
+.dot{position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%}
+.shoeBox{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--ply2)}
+.shoeBox svg{width:100%;height:auto;display:block}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:10px;font-size:14px}
+.legend div{display:flex;gap:8px;align-items:flex-start}
+.mk{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:2px}
+.nav{position:relative;background:#fff;border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{border-color:var(--blue);outline:none}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.tape{display:inline-block;height:10px;width:64px;border-radius:2px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+.card .how{font-size:15px;margin:6px 0 0;padding-left:1.2em}
+.card .how li{margin-bottom:3px}
+.src{font-size:13px;color:var(--sub);margin-top:8px}
+.alt{background:#faf8f4}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--ply);font-weight:700;white-space:nowrap}
+td.n{white-space:nowrap;font-weight:700}
+.amt{white-space:nowrap}
+.note{border-left:5px solid var(--yel);background:#fffbea;padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px;margin-top:16px}
+.warn{border-left-color:var(--pink);background:#fff1f5}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.check label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--grn)}
+.check input:checked+span{color:var(--sub);text-decoration:line-through}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;min-height:44px}
+button:focus-visible,.check label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.count{font-weight:700;color:var(--grn)}
+.srcList{font-size:14px;padding-left:1.2em;columns:2 340px;column-gap:28px}
+.srcList li{break-inside:avoid;margin-bottom:6px}
+footer{font-size:13px;color:var(--sub)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media(max-width:860px){.heroGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--sub);font-weight:700}.stack td:empty{display:none}.legend{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero" style="position:relative"><span class="ver">v1</span>
+ <div class="wrap heroGrid">
+  <div>
+   <h1>うまい人は、<br>足で登っている</h1>
+   <p class="meta">ボルダリング 練習と技の手帳 ・ 2026年12月8日(火) まとめ ・ YouTube動画10本と記事・研究6件から</p>
+   <ul class="three">
+    <li><i class="dot" style="background:var(--blue)"></i><b>伸びるのは技術から</b><span>練習の中心は壁の上。いろいろな傾斜・スタイルを登り、上手い人をまねる。</span></li>
+    <li><i class="dot" style="background:var(--yel)"></i><b>足は「安定」と「動ける」の両方</b><span>支えが要るときはエッジ、腰を回したいときはつま先の先で立つ。</span></li>
+    <li><i class="dot" style="background:var(--pink)"></i><b>指は登りながら、軽く長く</b><span>腱は筋肉の約5倍ゆっくり強くなる。ハングボードは補助として軽く。</span></li>
+   </ul>
+  </div>
+  <figure class="shoeBox" style="margin:0">
+   <svg viewBox="0 0 560 300" role="img" aria-label="クライミングシューズの側面図。使い分ける6つの部位に印がある">
+    <defs>
+     <linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d86e0"/><stop offset="1" stop-color="#2155ad"/></linearGradient>
+     <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset="1" stop-color="#1d2024"/></linearGradient>
+    </defs>
+    <ellipse cx="280" cy="262" rx="230" ry="12" fill="#ead8b6"/>
+    <path d="M70 150 C70 95 105 70 150 72 L250 80 C300 84 340 110 395 140 C440 162 490 178 512 205 C522 220 512 238 490 240 L120 240 C88 240 70 215 70 190 Z" fill="url(#up)"/>
+    <path d="M150 72 C170 60 210 58 245 66 L250 80 Z" fill="#1b4590"/>
+    <path d="M190 100 L300 112 M205 122 L320 134 M222 144 L338 156" stroke="#dce8fb" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+    <path d="M405 150 C445 165 485 180 505 200 C510 206 512 212 510 218 L460 214 C440 190 420 170 400 158 Z" fill="url(#rb)"/>
+    <path d="M62 170 C60 140 70 115 92 104 L120 108 C100 130 96 160 104 196 L76 206 C68 196 63 184 62 170 Z" fill="url(#rb)"/>
+    <path d="M76 214 L512 214 C516 226 508 244 488 246 L118 246 C92 246 76 234 76 214 Z" fill="url(#rb)"/>
+    <path d="M90 216 L500 216" stroke="#5a6068" stroke-width="2"/>
+    <g font-size="15" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">
+     <circle cx="516" cy="222" r="15" fill="#d9467a"/><text x="516" y="227">A</text>
+     <circle cx="300" cy="232" r="15" fill="#f2b705"/><text x="300" y="237" fill="#1b1f23">B</text>
+     <circle cx="430" cy="232" r="15" fill="#2c9a62"/><text x="430" y="237">C</text>
+     <circle cx="64" cy="150" r="15" fill="#7a4bc4"/><text x="64" y="155">D</text>
+     <circle cx="455" cy="168" r="15" fill="#e07a1f"/><text x="455" y="173">E</text>
+     <circle cx="160" cy="232" r="15" fill="#2563c9"/><text x="160" y="237">F</text>
+    </g>
+   </svg>
+   <div class="legend">
+    <div><i class="mk" style="background:var(--pink)">A</i><span>つま先の先（ピボット）: 腰を回して動きたいとき</span></div>
+    <div><i class="mk" style="background:var(--yel);color:var(--ink)">B</i><span>インサイドエッジ（親指側の縁）: 支えが要るとき</span></div>
+    <div><i class="mk" style="background:var(--grn)">C</i><span>先〜母指球の裏: スメア（壁に押し当てる）</span></div>
+    <div><i class="mk" style="background:#7a4bc4">D</i><span>かかとの側面: ヒールフック</span></div>
+    <div><i class="mk" style="background:#e07a1f">E</i><span>つま先の甲: トウフック</span></div>
+    <div><i class="mk" style="background:var(--blue)">F</i><span>アウトサイドエッジ（小指側の縁、反対側）: 体を横向きにするとき</span></div>
+   </div>
+  </figure>
+ </div>
+</header>
+
+<nav class="nav" aria-label="章"><div class="scroll">
+ <a href="#feet">足の技術</a><a href="#body">体の使い方</a><a href="#grip">指と保持</a><a href="#drills">練習ドリル</a><a href="#approach">課題への向き合い方</a><a href="#train">壁の外のトレーニング</a><a href="#safe">ケガ予防</a><a href="#next">次の1回で試す</a><a href="#src">出典</a>
+</div></nav>
+
+<main>
+<section class="band" id="feet"><div class="wrap">
+ <i class="tape" style="background:var(--yel)"></i>
+ <h2>足の技術 ― 置き方で、腰の位置が決まる</h2>
+ <p class="lead">足を置くたびに「安定しているか」「次に動けるか」の2つを確かめます。靴の裏を全部乗せると安心ですが、腰が固まって次の一手が苦しくなります。</p>
+ <div class="cards" id="feetCards"></div>
+</div></section>
+
+<section class="band alt" id="body"><div class="wrap">
+ <i class="tape" style="background:var(--blue)"></i>
+ <h2>体の使い方 ― 腕は伸ばして、脚で押す</h2>
+ <p class="lead">腕を曲げたまま登ると前腕がすぐに張ります。腕はぶら下がる紐、動かすのは脚と腰、と考えます。</p>
+ <div class="cards" id="bodyCards"></div>
+</div></section>
+
+<section class="band" id="grip"><div class="wrap">
+ <i class="tape" style="background:var(--pink)"></i>
+ <h2>指と保持 ― オープンハンドを普段から</h2>
+ <p class="lead">カチ持ち（指を立てて固める持ち方）は骨や腱への負担が大きく、オープン持ち（指を伸ばし気味に掛ける持ち方）は負担を抑えながら指先の保持力を育てられます。</p>
+ <div class="cards" id="gripCards"></div>
+</div></section>
+
+<section class="band alt" id="drills"><div class="wrap">
+ <i class="tape" style="background:var(--grn)"></i>
+ <h2>練習ドリル ― アップの課題をそのまま練習にする</h2>
+ <p class="lead">どれも自分のグレードより易しい課題で行います。量が動画・記事に書かれているものは数字を、書かれていないものは「―」にしています。</p>
+ <table class="stack">
+  <thead><tr><th>ドリル</th><th>やり方</th><th>量の目安</th><th>ねらい</th><th>出典</th></tr></thead>
+  <tbody id="drillRows"></tbody>
+ </table>
+</div></section>
+
+<section class="band" id="approach"><div class="wrap">
+ <i class="tape" style="background:var(--yel)"></i>
+ <h2>課題への向き合い方 ― 登る前と、落ちた後</h2>
+ <div class="cards" id="approachCards"></div>
+</div></section>
+
+<section class="band alt" id="train"><div class="wrap">
+ <i class="tape" style="background:var(--blue)"></i>
+ <h2>壁の外のトレーニング ― 主役ではなく、支え役</h2>
+ <p class="lead">Lattice Training は、最初の1年は壁の上での技術の習得を最優先とし、早すぎるハングボードは回復力を削って技術練習の質を落とす、としています。ほくとさんは5年目なので、下の目安を確かめたうえで軽く足すのが合いそうです。</p>
+ <div class="cards" id="trainCards"></div>
+ <p class="note">ハングボードの具体的な回数は、記事によって違います。Lattice は「個人差が大きいので一般向けには示さない。必要ならコーチに相談を」としています。REIの例は、中級者向けの1つの型として見てください。</p>
+</div></section>
+
+<section class="band" id="safe"><div class="wrap">
+ <i class="tape" style="background:var(--pink)"></i>
+ <h2>ケガ予防 ― 指のプーリーを守る</h2>
+ <div class="cards" id="safeCards"></div>
+ <p class="note warn">指に痛みと腫れが出たら、その日は登るのをやめます。痛みが続くときは、スポーツ整形外科など医療機関で診てもらってください（ここに書いたのは一般的な情報です）。</p>
+</div></section>
+
+<section class="band alt" id="next"><div class="wrap">
+ <i class="tape" style="background:var(--grn)"></i>
+ <h2>次のNOBOROCKで試す1回分</h2>
+ <p class="lead">上の内容から、1回の練習（約2時間）に入れやすいものを選びました。チェックはこのブラウザに残ります。時間の組み方は<a href="https://claude.ai/artifact/44j87S7LKWJTM8VcLtXRny">2級の壁ノート</a>の練習メニューと合わせて使えます。</p>
+ <ul class="check" id="checkList"></ul>
+ <div class="row"><span class="count" id="count"></span><button type="button" id="reset">チェックを外す</button></div>
+</div></section>
+
+<section class="band" id="src"><div class="wrap">
+ <h2>出典</h2>
+ <p class="lead">YouTube動画はNotebookLMで字幕を読み込み、内容を確かめました。各カードの出典欄の番号はこの一覧の番号です。</p>
+ <ol class="srcList" id="srcList"></ol>
+</div></section>
+</main>
+
+<footer class="band" style="padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)"><div class="wrap">作成 2026年12月8日(火)。動画・記事の内容をまとめたもので、医療上の助言ではありません。</div></footer>
+
+<script>
+{
+const S=[
+ ["【How to②】東京五輪銀メダル・野中生萌が教えるボルダリング上達法","https://www.youtube.com/watch?v=BJsZwK_SZTQ"],
+ ["Bouldering FOOTWORK Masterclass with Climbing Coach Xian | V0-V5","https://www.youtube.com/watch?v=wl4cPC1u6zo"],
+ ["Intermediate Climbing Footwork Technique: Inside & Outside Edging, Toes and Heels（Lattice Training）","https://www.youtube.com/watch?v=yjFjJZYnqcE"],
+ ["Essential Footwork Drills - EVERY climber should be doing this! | Fundamentals Series","https://www.youtube.com/watch?v=6IUF1HrYUJ8"],
+ ["Bouldering for Beginners Part 2: Footwork, Hips and Straight Arms","https://www.youtube.com/watch?v=BF9MVM7q6Ow"],
+ ["【ボルダリング 初心者のためのムーブの基本】＃２ダイアゴナル編","https://www.youtube.com/watch?v=vMbu0SggsD4"],
+ ["【ハイステップ】コツや練習方法まで解説してみました","https://www.youtube.com/watch?v=HExKlot9epA"],
+ ["【ボルダリング】上達するオープンハンドトレーニング！メリットいっぱい！","https://www.youtube.com/watch?v=R7CL5W9t9mw"],
+ ["【ボルダリング上達】初心者脱出のポイントがたくさん入った課題を解説します","https://www.youtube.com/watch?v=k0T9eHfHd5Q"],
+ ["The Beginner Climber's Training Guide（Lattice Training）","https://latticetraining.com/blog/the-beginners-guide"],
+ ["Kris Hampton – 6 Movement Drills to Improve Your Climbing（TrainingBeta）","https://www.trainingbeta.com/?p=23718"],
+ ["How to Use a Hangboard to Train for Rock Climbing（REI）","https://www.rei.com/learn/expert-advice/how-to-use-a-hangboard-to-train-for-rock-climbing.html"],
+ ["Rock Climbing: Common Injuries and Prevention Tips（Johns Hopkins Medicine）","https://www.hopkinsmedicine.org/health/conditions-and-diseases/sports-injuries/rock-climbing-common-injuries-and-prevention-tips"],
+ ["Finger flexion to extension ratio in healthy climbers（Frontiers, 2023）","https://www.frontiersin.org/articles/10.3389/fspor.2023.1243354"],
+ ["ボルダリング初心者の壁「4級」を登るために覚えたい、保持力とムーブの考え方・鍛え方（山と溪谷オンライン）","https://www.yamakei-online.com/yama-ya/detail.php?id=1763"],
+ ["【ボルダリングの始め方#2】基本のテクニック","https://www.youtube.com/watch?v=3EGTEnHAQbs"]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ref=a=>'出典 '+a.map(n=>'<a href="#src">['+n+']</a>').join(' ');
+const card=c=>`<article class="card"><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p>${c[2].length?'<ul class="how">'+c[2].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}<div class="src">${ref(c[3])}</div></article>`;
+const put=(id,arr)=>{document.getElementById(id).innerHTML=arr.map(card).join('')};
+
+put('feetCards',[
+ ["エッジとピボットの使い分け","靴の縁（エッジ）はいちばん硬く安定しますが、腰が回りにくくなります。つま先の先（ピボット）は不安定な分、腰を回して動けます。",["支えが要るとき → エッジに立つ","向きを変えたいとき → つま先の先で立つ"],[2]],
+ ["インサイドとアウトサイド","親指側（イン）は離れた足場に乗るときや、膝をたたんで腰を足の上に寄せる乗り込みに。小指側（アウト）は体を横向きにして腰を壁に近づけ、ひねる動きやクロスに合います。",[],[3,2]],
+ ["インカットは「掘り込む」","手前に返しのある足場は、つま先を返しの奥に差し込んで押します。体重が足場の真上に乗るので、脚を伸ばすと壁の方へ進めます。",["かかとを少し高めに保つ","乗せたら軽く押して足場を「噛ませる」"],[2]],
+ ["スメア","足場がない壁や下向きの面は、つま先〜母指球の裏を斜面に沿わせて押し当てます。上半身に力が入ると足から体重が抜けるので、肩や顔の力を抜きます。",[],[2]],
+ ["トウフック","足首とすねを直角に保ち、脚をなるべく伸ばして掛けると、骨と腱で支えられて楽になります。甲だけで引かず、お腹（体幹）から引き込む意識で。",[],[3,1]],
+ ["ヒールフック","かかとの真下ではなく、側面・外側を当てて引き込みます。お尻と腹筋に力を入れて体を固定します。乗り込むときは、かかとを当てたら腰を寄せながら底面に乗り移ります。",[],[1,3]]
+]);
+put('bodyCards',[
+ ["正対とダイアゴナル","正対（壁に正面、同じ側の手足）は分かりやすい代わりに腕を使いがちです。ダイアゴナルは右手と左足のように対角線で支え、体を斜めにして腕を伸ばしたまま脚で押し上げます。",["軸足は膝を曲げ、小指側で乗る","反対の足は遠くを親指側で突っ張ってバランスを取る","おへそは取りたいホールドと逆に向ける"],[6,16]],
+ ["腰を壁に近づける","腰が壁に近いほど体重が足に乗り、腕の負担が減ります。強い傾斜では、つま先を足場に掛けて引き込む動きで腰を寄せます。",[],[5,3,4]],
+ ["腕を伸ばす","肘を伸ばして力を抜き、下半身で押す・体重を移すことで進みます。腕を曲げるのは最後の一瞬だけ、と考えます。",[],[5,6]],
+ ["ハイステップ","高い足場に乗せたら、もう片方の足で壁を蹴るように押し当てて体を持ち上げる助けにし、すばやく乗せた足の上に重心を移します。",["足が上がらないときは、一瞬両足を外してぶら下がり空間を作る","練習は低い足場から始め、手が軽くなる感覚をつかんでから高くする","家では階段で、靴を脱いでつま先で2〜3段飛ばしに立ち込む"],[7]],
+ ["小指側に力をかける","野中生萌選手は、ホールドを小指側で持って引き込める状態を作ると、どんなホールドでもコントロールしやすいと話しています。通るラインと体の向きも先に考えて登ります。",[],[1]]
+]);
+put('gripCards',[
+ ["オープンで登る日を作る","易しい課題を、ガバ持ち・カチ持ちをせず、指3本・第1関節のオープンだけで登ります。片道〜往復で10〜15手くらいが目安。重心の位置や落ちないバランスへの理解も深まります。",[],[8,15]],
+ ["持てないホールドをつなぐ","握力器具より、ギリギリ持てる・持てないホールドを6手くらいつないだ課題を人に作ってもらい、登りの中で保持力をつける方が効率がよい、と野中選手は話しています。",[],[1]],
+ ["いろいろな持ち方に慣れる","上手い人はどの持ち方も使えます。持ち方も足技と同じ技術なので、苦手な持ち方ほど易しい課題で試します。",[],[10]]
+]);
+
+const D=[
+ ["サイレントフット","足を置くまで目を離さず、音を立てずに置く","アップで約10分","正確さ",[4]],
+ ["ワンタッチ","手足を置いたら持ち直し・踏み直しをしない","―","一発で正しく置く",[11,4]],
+ ["足のテンション","手は固定したまま、足だけを周りの別の足場へ移していく","6〜10動作×4セット","足で体を支える感覚",[4]],
+ ["足切りドリル","易しい強傾斜で1手ごとにわざと足を外し、正確に置き直す","3〜4本","強傾斜での足の戻し",[4]],
+ ["片手・手なしスラブ","緩いスラブを片手か手なしで登る","10〜20分","体重移動と腰の位置",[4]],
+ ["3秒ホバー","次のホールドを取る直前、手を空中で3秒止めてから持つ","―","止まれる位置＝正しい重心か確かめる",[11]],
+ ["ナマケモノとサル","同じ課題を、ごくゆっくり一定のリズムと、勢いを止めない速いリズムで登り分ける","―","リズムの引き出しを増やす",[11]],
+ ["オープン限定","易しい課題をオープンハンドだけで登る","10〜15手","指先の保持力",[8]],
+ ["ヘビーフィート","強傾斜でも足に体重をしっかり乗せて重く踏み込む","―","強傾斜で足を残す",[4]]
+];
+document.getElementById('drillRows').innerHTML=D.map(d=>`<tr><td class="n">${esc(d[0])}</td><td>${esc(d[1])}</td><td class="amt">${esc(d[2])}</td><td>${esc(d[3])}</td><td>${ref(d[4])}</td></tr>`).join('');
+
+put('approachCards',[
+ ["オブザベーション","登る前に、進む方向・手足の位置・体のひねり方を組み立て、床の上で体を動かしてリハーサルします。セッターがなぜその向きにホールドを付けたかを考えます。",[],[9,10]],
+ ["2回目で直す","1回目で落ちた原因を振り返り、2回目で修正して登り切る練習をします。",[],[10]],
+ ["人の登りをまねる","同じくらいの人や体格の違う人と同じ課題を回すと、自分にないムーブが見えます。上手い人には遠慮なく聞きます。",[],[10,15]],
+ ["持ち直しにこだわらない","少し持ち損ねても、止まって直し続けずに次の動きへ流れる判断も練習します。",[],[11]]
+]);
+put('trainCards',[
+ ["ハングボードを始める目安","登り始めて6か月以上、20mmの縁に自重で7秒ぶら下がれるかがテストの目安。最初は最大の負荷を追わず、片足を床に付けた20秒くらいの軽く長いぶら下がりで腱を育てます。",[],[10]],
+ ["REIのハングボード例","7〜10秒ぶら下がる＋5秒休む、を6回で1セット。セット間は3分休む。持ち方はオープンを保つ。間に1〜2日休み、取り組むのは3〜4週間まで。",[],[12]],
+ ["懸垂と腕立て","上半身の筋肉と腱を一通り鍛え、肘や肩の痛みを防ぎます。ひねる動き（ツイストロック）に必要な体幹と上半身の力にもなります。",[],[10]],
+ ["指を開く筋肉も鍛える","クライマーは指を曲げる力に比べて伸ばす力が弱く、その差がケガにつながる可能性が研究で示されています。伸ばす向きを鍛えたときだけ差が縮みました。小さな研究なので「有望」くらいの位置づけです。",[],[14]]
+]);
+put('safeCards',[
+ ["登る動きでアップする","ランニングなどより、登る動きでのアップの方がケガを防ぐ効果が高かったという調査があります。限界よりずっと易しい課題をゆっくり登り、少しずつ難しくします。",["指をグーパーなどで動かしてから","短いぶら下がりから少しずつ長く","手首・肩・股関節を動かすストレッチ"],[13]],
+ ["プーリー損傷がいちばん多い","プーリーは指の腱を骨に留める組織です。痛みと腫れが出るのが特徴です。治療は休養と固定が中心で、復帰は易しい課題から少しずつ戻します。",[],[13]],
+ ["カチ持ちを減らす","カチ持ちは骨や腱への負担が大きい持ち方です。普段からオープンで持つ習慣をつけると、指の負担を抑えられます。",[],[8,15]]
+]);
+
+const C=["アップで「サイレントフット」を10分（音を立てずに足を置く）","アップの3本目から「ワンタッチ」（踏み直しなし）","強傾斜の易しい課題で「足切りドリル」を3〜4本","ダイアゴナルの課題で、おへその向きを意識して1本","ハイステップのある課題で、反対の足で壁を押して乗り込む","易しい課題を「オープン限定」で10〜15手","トウフック・ヒールフックで、お腹から引き込む意識を1回試す","限界の課題は、登る前に床でリハーサルしてから","落ちたら原因を1つだけ言葉にして2回目へ","最後に今日できたこと・次の課題をメモする"];
+const KEY='bouldering-next-check-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
+const cl=document.getElementById('checkList');
+cl.innerHTML=C.map((t,i)=>`<li><label><input type="checkbox" id="c${i}" data-i="${i}"${st[i]?' checked':''}><span>${esc(t)}</span></label></li>`).join('');
+const cnt=()=>{const n=cl.querySelectorAll('input:checked').length;document.getElementById('count').textContent=`${n} / ${C.length} できた`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+cl.addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;st[i]=e.target.checked;save();cnt()});
+document.getElementById('reset').addEventListener('click',()=>{st={};save();cl.querySelectorAll('input').forEach(x=>x.checked=false);cnt()});
+cnt();
+document.getElementById('srcList').innerHTML=S.map(s=>`<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join('');
+}
+</script>
+</body>
+</html>
