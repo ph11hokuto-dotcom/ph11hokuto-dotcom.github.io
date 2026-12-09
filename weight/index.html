@@ -52,6 +52,7 @@ body { position: fixed; inset: 0; margin: 0; overflow-x: hidden; overflow-y: aut
 html.standalone .wrap { padding-top: max(calc(env(safe-area-inset-top) + 4px), 24px); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 header h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; margin: 0; letter-spacing: .02em; white-space: nowrap; }
+.head-btns { display: flex; gap: 6px; flex: none; }
 .btn-hist { flex: none; padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-family: var(--font-display); font-weight: 700; font-size: .85rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-width: 0; }
 .card h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 8px; }
@@ -163,6 +164,17 @@ header h1 .ver { font-family: var(--font-body); font-size: .62rem; font-weight: 
 #chart text { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); font-size: .9rem; text-align: center; padding: 40px 8px; }
 
+/* 平均の画面 */
+.avg-head { flex-wrap: wrap; gap: 8px; }
+#avg-chart { position: relative; height: 210px; margin: 10px 0 4px; }
+#avg-chart svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#avg-chart text { font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+#avg-rows tr { cursor: default; }
+#avg-rows td .now { margin-left: 4px; font-size: .7rem; color: var(--muted); }
+#avg-rows td.hit .b { color: var(--ok); font-weight: 700; }
+#avg-rows td.miss .b { color: var(--fg); }
+.goal-body .hint { margin-top: 0; margin-bottom: 8px; }
+
 /* 履歴（下から出す一覧） */
 dialog.sheet { border: none; padding: 0; margin: auto auto 0; width: 100%; max-width: 640px; max-height: calc(100% - 48px - env(safe-area-inset-top)); border-radius: 16px 16px 0 0; background: var(--surface); color: var(--fg); }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, .35); }
@@ -205,8 +217,11 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
 
 <div class="wrap">
   <header>
-    <h1>ふたりの体重記録<span class="ver">v9</span></h1>
-    <button type="button" class="btn-hist" id="open-hist">履歴</button>
+    <h1>ふたりの体重記録<span class="ver">v10</span></h1>
+    <div class="head-btns">
+      <button type="button" class="btn-hist" id="open-avg">平均</button>
+      <button type="button" class="btn-hist" id="open-hist">履歴</button>
+    </div>
   </header>
 
   <div id="notice" class="notice" hidden></div>
@@ -264,6 +279,27 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   </div>
 </dialog>
 
+<dialog id="avg" class="sheet" aria-labelledby="h-avg">
+  <div class="hist-head avg-head">
+    <h2 id="h-avg">平均</h2>
+    <div class="range" id="avg-mode">
+      <button type="button" data-mode="week" aria-pressed="true">週ごと</button>
+      <button type="button" data-mode="month" aria-pressed="false">月ごと</button>
+    </div>
+    <button type="button" class="btn-close" id="close-avg">閉じる</button>
+  </div>
+  <div class="hist-body">
+    <div id="avg-chart"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th id="avg-th">週</th><th class="ori">オリシ</th><th class="poko">ぽこし</th></tr></thead>
+        <tbody id="avg-rows"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="avg-hint"></p>
+  </div>
+</dialog>
+
 <dialog id="goal" class="sheet" aria-labelledby="h-goal">
   <div class="hist-head">
     <h2 id="h-goal">目標</h2>
@@ -271,9 +307,10 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   </div>
   <form class="goal-body" id="goal-form" novalidate>
     <p class="who-name" id="goal-name"></p>
+    <p class="hint">目標の月に記録した体重の平均が、目標の体重以下になれば達成です。</p>
     <div class="fields">
-      <label class="field"><span>目標の体重</span><span class="unit"><input type="number" id="goal-w" inputmode="decimal" step="0.1" min="20" max="200" placeholder="00.0"></span></label>
-      <label class="field"><span>いつまでに</span><input type="date" id="goal-d"></label>
+      <label class="field"><span>目標の月</span><input type="month" id="goal-m" placeholder="2027-01"></label>
+      <label class="field"><span>その月の平均体重</span><span class="unit"><input type="number" id="goal-w" inputmode="decimal" step="0.1" min="20" max="200" placeholder="00.0"></span></label>
     </div>
     <div class="actions">
       <button type="submit" class="btn-main" id="goal-save">目標を保存</button>
@@ -318,6 +355,16 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
   const fmt = (v) => v.toFixed(1);
   const bmi = (w, k) => { const h = num(heights[k]); return h ? w / ((h / 100) * (h / 100)) : null; };
+  const ymOf = (s) => s.slice(0, 7); // "2026-12-10" → "2026-12"
+  const monthLabel = (ym) => { const [y, m] = ym.split("-").map(Number); return (y === new Date().getFullYear() ? "" : y + "年") + m + "月"; };
+  const shortMonth = (ym) => { const [y, m] = ym.split("-").map(Number), n = new Date(), diff = (y - n.getFullYear()) * 12 + m - 1 - n.getMonth(); return diff >= -6 && diff <= 11 ? m + "月" : String(y).slice(2) + "/" + m + "月"; };
+  const weekStart = (s) => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); }; // 月曜はじまり
+  // その人のその月の平均（記録した日の平均）
+  function monthAvg(k, ym) {
+    let sum = 0, n = 0;
+    rows.forEach((r, d) => { const v = num(r[k]); if (v != null && ymOf(d) === ym) { sum += v; n++; } });
+    return n ? { avg: sum / n, n: n } : null;
+  }
   const nameOf = (k) => PEOPLE.find((p) => p.key === k).name;
   const colorOf = (k) => PEOPLE.find((p) => p.key === k).color;
   const other = (k) => (k === "orishi" ? "pokoshi" : "orishi");
@@ -392,8 +439,8 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     $("goal-name").textContent = nameOf(k) + "の目標";
     $("goal-name").style.color = colorOf(k);
     $("goal-w").value = g && num(g.weight) != null ? fmt(g.weight) : "";
-    if (g && g.date) $("goal-d").value = g.date;
-    else { const d = new Date(); d.setMonth(d.getMonth() + 3); $("goal-d").value = iso(d); } // 期限の最初の案は3か月後
+    if (g && g.date) $("goal-m").value = ymOf(g.date);
+    else { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); $("goal-m").value = ymOf(iso(d)); } // 最初の案は来月
     $("goal-del").hidden = !g; $("goal-st").textContent = "";
     $("goal-save").disabled = !ready;
     $("goal").showModal();
@@ -408,7 +455,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
       if (!res.goals) throw Object.assign(new Error("old"), { code: "old_script" });
       apply(res);
       $("goal").close();
-      setStatus(nameOf(goalWho) + (w == null ? "の目標を消しました。" : "の目標を " + label(d) + "までに " + fmt(w) + "kg にしました。"), "ok");
+      setStatus(nameOf(goalWho) + (w == null ? "の目標を消しました。" : "の目標を「" + monthLabel(ymOf(d)) + "の平均 " + fmt(w) + "kg」にしました。"), "ok");
     } catch (err) {
       $("goal-st").textContent = err && (err.code === "old_script" || err.code === "bad_request")
         ? "目標を保存できませんでした。保存先（Apps Script）の更新がまだのようです。ぽこしに伝えてください。"
@@ -417,9 +464,10 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   }
   $("goal-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const w = Math.round(parseFloat($("goal-w").value) * 10) / 10, d = $("goal-d").value;
-    if (!isFinite(w) || w < 20 || w > 200) { $("goal-st").textContent = "目標の体重は20〜200kgの数字で入れてください（例: 54.0）。"; return; }
-    if (!d) { $("goal-st").textContent = "いつまでに、の日付を入れてください。"; return; }
+    const w = Math.round(parseFloat($("goal-w").value) * 10) / 10, ym = ($("goal-m").value || "").trim();
+    if (!/^\d{4}-\d{2}$/.test(ym)) { $("goal-st").textContent = "目標の月を選んでください（例: 2027-01）。"; return; }
+    if (!isFinite(w) || w < 20 || w > 200) { $("goal-st").textContent = "平均体重は20〜200kgの数字で入れてください（例: 54.0）。"; return; }
+    const [gy, gm] = ym.split("-").map(Number), d = iso(new Date(gy, gm, 0)); // 保存はその月の最終日として残す
     saveGoal(w, d);
   });
   $("goal-del").addEventListener("click", () => saveGoal(null, null));
@@ -593,7 +641,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
       // 最新の体重は、期間に関係なくいちばん新しい記録を使う（目標までの残りもこれで計算する）
       const allPts = sortedDates().map((d) => [d, num(rows.get(d)[p.key])]).filter((x) => x[1] != null);
       const latest = allPts.length ? allPts[allPts.length - 1] : null;
-      const gl = goalLine(p.key, latest ? latest[1] : null);
+      const gl = goalLine(p.key);
       if (!latest) return open + '<div class="v">—</div><div class="d">まだ記録がありません</div>' + gl + "</div>";
       let ds = "この期間の記録なし";
       if (pts.length > 1) { const diff = pts[pts.length - 1][1] - pts[0][1]; ds = (diff > 0 ? "+" : diff < 0 ? "−" : "±") + Math.abs(diff).toFixed(1) + "kg"; }
@@ -606,18 +654,25 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     }).join("");
   }
 
-  // 目標の行: 「目標 54.0kg・12/31(木)まで」「あと 1.8kg・残り58日」（減らす目標として数える）
-  function goalLine(k, latest) {
+  // 目標の行: 「目標 12月の平均 54.0kg」「今月の平均 55.2kg・あと 1.2kg」（月の平均体重で判定する）
+  function goalLine(k) {
     const g = goals[k];
-    if (!g || num(g.weight) == null) return '<div class="g">目標はまだありません</div>';
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const days = Math.round((parse(g.date).getTime() - today.getTime()) / 86400000);
-    const head = "<span>目標 " + fmt(g.weight) + "kg</span> <span>" + md(g.date) + "まで</span>";
-    if (latest == null) return '<div class="g">' + head + "</div>";
-    const rest = Math.round((latest - g.weight) * 10) / 10;
-    if (rest <= 0) return '<div class="g done">' + head + "<br><b>目標達成！</b></div>";
-    const when = days > 0 ? "残り" + days + "日" : days === 0 ? "今日まで" : "期限を過ぎました";
-    return '<div class="g">' + head + "<br><span>あと <b>" + rest.toFixed(1) + "kg</b></span> <span>" + when + "</span></div>";
+    if (!g || num(g.weight) == null || !g.date) return '<div class="g">目標はまだありません</div>';
+    const gm = ymOf(g.date), cm = ymOf(iso(new Date()));
+    const head = "<span>目標 " + shortMonth(gm) + "平均</span> <span><b>" + fmt(g.weight) + "</b>kg</span>";
+    if (gm < cm) { // 目標の月が終わった
+      const a = monthAvg(k, gm);
+      if (!a) return '<div class="g">' + head + "<br><span>その月の記録がありません</span></div>";
+      const r = Math.round((a.avg - g.weight) * 10) / 10;
+      return r <= 0
+        ? '<div class="g done">' + head + "<br><b>達成！</b> <span>平均 " + fmt(a.avg) + "kg</span></div>"
+        : '<div class="g">' + head + "<br><span>平均 " + fmt(a.avg) + "kg</span> <span>あと " + r.toFixed(1) + "kgでした</span></div>";
+    }
+    const a = monthAvg(k, cm); // 目標の月までは、今月の平均で進み具合を見る
+    if (!a) return '<div class="g">' + head + "<br><span>今月の記録なし</span></div>";
+    const r = Math.round((a.avg - g.weight) * 10) / 10, now = "<span>今月 " + fmt(a.avg) + "kg</span>";
+    if (r <= 0) return '<div class="g done">' + head + "<br>" + now + " <span><b>" + (gm === cm ? "達成ペース！" : "目標以下！") + "</b></span></div>";
+    return '<div class="g">' + head + "<br>" + now + " <span>あと<b>" + r.toFixed(1) + "</b>kg</span></div>";
   }
 
   function niceStep(span, maxTicks) {
@@ -723,6 +778,120 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     $("weight").focus({ preventScroll: true });
   }
 
+  // ---- 平均の画面（週ごと・月ごと） ----
+  let avgMode = recall("avgMode") === "month" ? "month" : "week";
+  const perKey = (d) => (avgMode === "week" ? weekStart(d) : ymOf(d));
+  // 期間ごとに、ふたりそれぞれの平均を出す
+  function buildPeriods() {
+    const map = new Map();
+    rows.forEach((r, d) => {
+      const key = perKey(d);
+      if (!map.has(key)) map.set(key, { orishi: { s: 0, n: 0 }, pokoshi: { s: 0, n: 0 } });
+      const e = map.get(key);
+      PEOPLE.forEach((p) => { const v = num(r[p.key]); if (v != null) { e[p.key].s += v; e[p.key].n++; } });
+    });
+    const out = new Map();
+    map.forEach((e, key) => { const o = {}; PEOPLE.forEach((p) => { o[p.key] = e[p.key].n ? { avg: e[p.key].s / e[p.key].n, n: e[p.key].n } : null; }); out.set(key, o); });
+    return out;
+  }
+  // 今の期間から、さかのぼって n 個ぶんの期間（記録のない期間も入れる）
+  function recentKeys(n) {
+    const keys = [], d = new Date(); d.setHours(0, 0, 0, 0);
+    if (avgMode === "week") { const s = parse(weekStart(iso(d))); for (let i = n - 1; i >= 0; i--) { const x = new Date(s); x.setDate(x.getDate() - i * 7); keys.push(iso(x)); } }
+    else { for (let i = n - 1; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); keys.push(ymOf(iso(x))); } }
+    return keys;
+  }
+  function perLabel(key) {
+    if (avgMode === "month") return monthLabel(key);
+    const a = parse(key), b = new Date(a); b.setDate(b.getDate() + 6);
+    return (a.getFullYear() === new Date().getFullYear() ? "" : a.getFullYear() + "/") + (a.getMonth() + 1) + "/" + a.getDate() + "〜" + (b.getMonth() + 1) + "/" + b.getDate();
+  }
+  function perTick(key) {
+    if (avgMode === "week") return md(key);
+    const [y, m] = key.split("-").map(Number);
+    return m === 1 ? String(y).slice(2) + "/1" : m + "月";
+  }
+
+  function renderAvg() {
+    const per = buildPeriods(), nowKey = perKey(iso(new Date())), unit = avgMode === "week" ? "週" : "月";
+    $("avg-th").textContent = unit;
+    $("avg-hint").textContent = (avgMode === "week" ? "週は月曜〜日曜。" : "") + "平均は、その" + unit + "に記録した日の体重の平均です。小さい数字は記録した日数と、前の" + unit + "（記録のある" + unit + "）との差です。" + (avgMode === "month" ? "🎯は目標の月です。" : "");
+    // 表
+    const keys = Array.from(per.keys()).sort();
+    const prev = {}; // 人ごとの、ひとつ前の平均
+    const lines = keys.map((key) => {
+      const e = per.get(key);
+      const cells = PEOPLE.map((p) => {
+        const a = e[p.key];
+        if (!a) return '<td class="none">—</td>';
+        let sub = a.n + "日";
+        if (prev[p.key] != null) { const df = Math.round((a.avg - prev[p.key]) * 10) / 10; sub += " · " + (df > 0 ? "+" : df < 0 ? "−" : "±") + Math.abs(df).toFixed(1); }
+        prev[p.key] = a.avg;
+        const g = goals[p.key];
+        let cls = "", mark = "";
+        if (avgMode === "month" && g && num(g.weight) != null && g.date && ymOf(g.date) === key) {
+          const hit = a.avg <= g.weight + 1e-9;
+          cls = hit ? ' class="hit"' : ' class="miss"'; mark = "🎯";
+          sub = (hit ? "目標クリア " : "目標 " + fmt(g.weight) + " · ") + sub;
+        }
+        return "<td" + cls + ">" + fmt(a.avg) + mark + '<span class="b">' + sub + "</span></td>";
+      });
+      return "<tr><td>" + perLabel(key) + (key === nowKey ? '<span class="now">' + (avgMode === "week" ? "今週" : "今月") + "</span>" : "") + "</td>" + cells.join("") + "</tr>";
+    }).reverse();
+    $("avg-rows").innerHTML = lines.length ? lines.join("") : '<tr><td colspan="3" style="text-align:center;color:var(--muted)">' + (loaded ? "まだ記録がありません" : "読み込み中…") + "</td></tr>";
+    // グラフ（最近の12週・12か月）
+    const box = $("avg-chart"), ks = recentKeys(12);
+    while (ks.length > 3 && !per.has(ks[0])) ks.shift(); // 記録のない最初の期間は省く
+    const series = PEOPLE.map((p) => ({ p: p, vals: ks.map((k) => { const e = per.get(k); return e && e[p.key] ? e[p.key].avg : null; }) }));
+    const all = series.flatMap((sr) => sr.vals.filter((v) => v != null));
+    if (!all.length) { box.innerHTML = '<div class="empty">最近12' + (avgMode === "week" ? "週" : "か月") + "の記録はありません。</div>"; return; }
+    const W = Math.max(260, Math.round(box.clientWidth || 600)), H = Math.max(160, Math.round(box.clientHeight || 210));
+    const m = { l: 34, r: 10, t: 16, b: 22 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const gls = PEOPLE.filter((p) => goals[p.key] && num(goals[p.key].weight) != null && goals[p.key].date).map((p) => ({ p: p, v: goals[p.key].weight, ym: ymOf(goals[p.key].date) }));
+    const vals = all.concat(gls.map((g) => g.v));
+    let vmin = Math.min(...vals), vmax = Math.max(...vals);
+    if (vmax - vmin < 1) { const c = (vmax + vmin) / 2; vmin = c - 0.5; vmax = c + 0.5; }
+    const step = niceStep(vmax - vmin, Math.max(3, Math.floor(ih / 30)));
+    vmin = Math.floor((vmin - step * 0.3) / step) * step; vmax = Math.ceil((vmax + step * 0.3) / step) * step;
+    const slot = iw / ks.length, x = (i) => m.l + (i + 0.5) * slot, y = (v) => m.t + (1 - (v - vmin) / (vmax - vmin)) * ih;
+    let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (avgMode === "week" ? "週" : "月") + 'ごとの平均体重の折れ線グラフ">';
+    const dec = step < 1 ? 1 : 0;
+    for (let v = vmin; v <= vmax + 1e-9; v += step) {
+      const yy = y(v).toFixed(1);
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="' + (m.l - 6) + '" y="' + yy + '" dy="0.35em" text-anchor="end" font-size="11" fill="var(--muted)">' + v.toFixed(dec) + "</text>";
+    }
+    s += '<text x="' + (m.l - 6) + '" y="10" text-anchor="end" font-size="10" fill="var(--muted)">kg</text>';
+    const every = slot >= 34 ? 1 : slot >= 17 ? 2 : 3;
+    ks.forEach((k, i) => { if ((ks.length - 1 - i) % every) return; s += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)"' + (k === nowKey ? ' font-weight="700"' : "") + ">" + perTick(k) + "</text>"; });
+    gls.forEach((g) => {
+      const yy = y(g.v).toFixed(1);
+      s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + g.p.color + '" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>';
+      s += '<text x="' + (m.l + 4) + '" y="' + (Number(yy) - 4) + '" font-size="10" font-weight="700" fill="' + g.p.color + '">' + g.p.name + "の目標 " + fmt(g.v) + "（" + monthLabel(g.ym) + "の平均）</text>";
+    });
+    series.forEach((sr) => {
+      let path = "", prevNull = true;
+      sr.vals.forEach((v, i) => { if (v == null) { prevNull = true; return; } path += (prevNull ? "M" : "L") + x(i).toFixed(1) + " " + y(v).toFixed(1) + " "; prevNull = false; });
+      if (path) s += '<path d="' + path + '" fill="none" stroke="' + sr.p.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      sr.vals.forEach((v, i) => {
+        if (v == null) return;
+        const cur = ks[i] === nowKey;
+        s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (cur ? 4.5 : 3.5) + '" fill="' + (cur ? "var(--surface)" : sr.p.color) + '" stroke="' + sr.p.color + '" stroke-width="2"><title>' + sr.p.name + " " + perLabel(ks[i]) + " 平均 " + fmt(v) + "kg" + (cur ? "（途中）" : "") + "</title></circle>";
+      });
+    });
+    s += "</svg>";
+    box.innerHTML = s;
+  }
+  function setAvgMode(mode) {
+    avgMode = mode; store("avgMode", mode);
+    $("avg-mode").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    renderAvg();
+  }
+  $("avg-mode").addEventListener("click", (e) => { const b = e.target.closest("button[data-mode]"); if (b) setAvgMode(b.dataset.mode); });
+  $("open-avg").addEventListener("click", () => { $("avg").showModal(); setAvgMode(avgMode); $("avg").querySelector(".hist-body").scrollTop = 0; });
+  $("close-avg").addEventListener("click", () => $("avg").close());
+  $("avg").addEventListener("click", (e) => { if (e.target === $("avg")) $("avg").close(); });
+
   // ---- 履歴（下から出す一覧） ----
   $("open-hist").addEventListener("click", () => { renderList(); $("hist").showModal(); $("hist").querySelector(".hist-body").scrollTop = 0; });
   $("close-hist").addEventListener("click", () => $("hist").close());
@@ -751,7 +920,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     openEntry(g.dataset.date, g.dataset.who);
   });
 
-  function renderAll() { renderList(); renderChart(); syncForm(document.activeElement === $("weight") && $("weight").value !== ""); }
+  function renderAll() { renderList(); renderChart(); if ($("avg").open) renderAvg(); syncForm(document.activeElement === $("weight") && $("weight").value !== ""); }
 
   let rt = null, lastSize = "";
   const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { const b = $("chart"), s = b.clientWidth + "x" + b.clientHeight; if (s !== lastSize) { lastSize = s; renderChart(); } }, 120); };
