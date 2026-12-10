@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カラオケ年表">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-karaoke-A-v1-180.png">
+<link rel="icon" href="icon-karaoke-A-v1-180.png">
+<title>カラオケ名曲年表</title>
+<meta name="claude:search" content="昭和30年代から2026年まで、その年のヒット曲とカラオケでよく歌われた曲を年ごとに並べた一覧です。年代のタブで絞り込み、曲名や歌手で検索し、覚えた曲に印を付けられます。カラオケの歌本のような赤と黄色の見出しの、昭和歌謡・平成J-POP・令和の流行歌の年表です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday：覚えるための道具。にぎやかすぎず、歌本のような親しみ
+   IDEA カラオケ店に置いてある分厚い歌本（年代の色つきインデックスと曲番号の列）
+   PICTURE 年代ごとの曲数と覚えた数の棒（歌本の背表紙のように並ぶ）
+   COLOUR 白地・墨・歌本の赤 #c8102e・インデックスの黄 #ffd23f・淡い赤 #fdecee
+   TYPE Zen Kaku Gothic New 900 / 400
+   LAYOUT 上に題と年代の棒、下に絞り込みと年ごとの一覧。スマホは縦に積む */
+:root{color-scheme:light;--bg:#fff;--ink:#1a1a1a;--sub:#5b5b5b;--red:#c8102e;--yel:#ffd23f;--pale:#fdecee;--line:#e6e2e2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--red);color:#fff}
+.top h1{font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.top p{margin:0;max-width:62ch;color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:end}
+.spines{display:flex;align-items:flex-end;gap:6px;height:190px}
+.sp{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;cursor:pointer;background:none;border:0;padding:0;color:#fff;font:inherit;height:100%}
+.sp .bar{width:100%;background:#fff;border-radius:4px 4px 0 0;position:relative;overflow:hidden;min-height:8px}
+.sp .bar i{position:absolute;left:0;right:0;bottom:0;background:var(--yel)}
+.sp b{font-size:13px;white-space:nowrap}
+.sp span{font-size:13px;opacity:.9;white-space:nowrap}
+.sp:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.stat{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px}
+.stat div{font-size:14px}
+.stat strong{display:block;font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.bar-sticky{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.ctrl{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+.tab{flex:none;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.tab[aria-pressed=true]{background:var(--yel);border-color:#e0b400;font-weight:700}
+#q{flex:1 1 200px;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border:1px solid #bbb;border-radius:8px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;min-height:40px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.legend{max-width:1240px;margin:8px auto 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub)}
+.tg{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;line-height:1.5}
+.tD{background:var(--red);color:#fff}.tR{background:#1a1a1a;color:#fff}.tH{background:var(--yel);color:#1a1a1a}.tN{background:var(--pale);color:var(--red);border:1px solid #f3b9c1}.tS{background:#fff;color:var(--red);border:1px solid var(--red)}
+main{padding:8px max(5vw,16px) 48px}
+.dec{max-width:1240px;margin:0 auto}
+.dec h2{font-weight:900;font-size:28px;margin:32px 0 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dec h2 small{font-size:14px;font-weight:400;color:var(--sub)}
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.yr{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.yr h3{margin:0;padding:6px 12px;background:var(--pale);font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.yr h3 span{font-size:13px;font-weight:400;color:var(--sub);white-space:nowrap}
+.yr ul{list-style:none;margin:0;padding:0}
+.yr li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:8px 12px;border-top:1px solid var(--line);align-items:start}
+.yr li:first-child{border-top:0}
+.yr li.done{background:#fffbe6}
+.yr li input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);cursor:pointer}
+.t{font-weight:700}
+.a{color:var(--sub);font-size:14px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.note{font-size:13px;color:var(--sub)}
+.empty{padding:40px 0;text-align:center;color:var(--sub)}
+.src{max-width:1240px;margin:40px auto 0;border-top:3px solid var(--red);padding-top:16px;font-size:14px}
+.src h2{font-size:20px;margin:0 0 8px}
+.src a{color:var(--red)}
+.src li{margin:4px 0}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.spines{height:150px}}
+@media(max-width:480px){.sp span{display:none}.sp b{font-size:12px}}
+.top{padding-top:max(28px,calc(env(safe-area-inset-top) + 18px))}
+@media(max-width:600px){.top h1{font-size:32px}.top p{font-size:14px}.stat{gap:16px}.stat strong{font-size:26px}.legend{display:none}.bar-sticky{padding-top:max(8px,env(safe-area-inset-top))}}
+.ver{font-size:12px;color:var(--sub);white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.sp .bar i{transition:height .4s}}
+</style>
+</head>
+<body>
+<header class="top band">
+<div class="wrap grid">
+<div>
+<h1>カラオケ名曲年表</h1>
+<p>昭和30年代から2026年まで、その年に流行った曲とカラオケでよく歌われた曲を年ごとに並べました。年代の棒をタップするとその年代へ飛びます。覚えた曲に印を付けると、黄色の部分が伸びます。</p>
+<div class="stat">
+<div><strong id="sTotal">0</strong>収録曲</div>
+<div><strong id="sDone">0</strong>覚えた曲</div>
+<div><strong id="sStar">0</strong>先輩世代の曲（1975〜99年）</div>
+</div>
+</div>
+<div class="spines" id="spines" aria-label="年代ごとの曲数"></div>
+</div>
+</header>
+<div class="bar-sticky">
+<div class="ctrl">
+<div class="tabs" id="tabs"></div>
+<input id="q" type="search" placeholder="曲名・歌手で探す（例：サザン）" autocomplete="off">
+<label class="chk"><input type="checkbox" id="fStar">先輩世代だけ</label>
+<label class="chk"><input type="checkbox" id="fTodo">まだ覚えていない曲だけ</label><span class="ver">v1</span>
+</div>
+<div class="legend">
+<span><span class="tg tD">DAM1位</span> DAM年間ランキング楽曲別1位</span>
+<span><span class="tg tR">レコ大</span> 日本レコード大賞</span>
+<span><span class="tg tH">平成TOP20</span> DAM平成カラオケランキング20位以内</span>
+<span><span class="tg tN">2026年DAM</span> 2026年DAM年間ランキング20位以内（今も歌われる）</span>
+<span>印のない曲は、その年の代表的なヒット曲です</span>
+</div>
+</div>
+<main id="list"></main>
+<footer style="padding:0 max(5vw,16px) 48px">
+<section class="src">
+<h2>出典と見方</h2>
+<ul>
+<li>年は「その曲が流行った年」です。発売が前年の暮れの曲は、流行った年に入れています。</li>
+<li>DAM年間1位（1994〜2018年）：<a href="https://www.musicman.co.jp/business/18013">DAM平成カラオケランキング（Musicman、2018年11月21日(水)）</a>。平成TOP20も同じ記事（集計1994年4月〜2018年10月）。</li>
+<li>DAM年間1位（2000〜2022年）：<a href="https://www.clubdam.com/recommend/enjoy/ranking_2000_2009.html">カラオケDAM公式 歴代年間ランキング1位プレイバック 2000〜2009</a>／<a href="https://www.clubdam.com/recommend/enjoy/ranking_2010_2022.html">2010〜2022</a></li>
+<li>2023・2024年の1位：<a href="https://digitalpr.jp/r/123165">第一興商 2025年年間カラオケランキング発表（2025年11月25日(火)）</a></li>
+<li>2025年：<a href="https://www.clubdam.com/ranking/2025/">DAM 2025年年間カラオケランキング</a>（調査期間 2025年1月1日〜11月15日）</li>
+<li>2026年：<a href="https://www.clubdam.com/ranking/2026/">DAM 2026年年間カラオケランキング</a>（2026年12月10日(木)発表）</li>
+<li>日本レコード大賞：<a href="https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%83%AC%E3%82%B3%E3%83%BC%E3%83%89%E5%A4%A7%E8%B3%9E">Wikipedia「日本レコード大賞」</a>（1990〜92年は2部門に分かれていたため2曲）</li>
+<li>印のない曲は、各年の代表的なヒット曲を選んだものです（売上の順位ではありません）。</li>
+<li>作成：2026年12月11日(金)。覚えた印は、このスマホの中だけに保存されます。</li>
+</ul>
+</section>
+</footer>
+<script>
+{
+const S=[
+[1955,"別れの一本杉","春日八郎",""],
+[1957,"有楽町で逢いましょう","フランク永井",""],
+[1958,"無法松の一生","村田英雄",""],
+[1959,"黒い花びら","水原弘","R"],
+[1960,"誰よりも君を愛す","松尾和子／和田弘とマヒナスターズ","R"],
+[1960,"アカシアの雨がやむとき","西田佐知子",""],
+[1961,"君恋し","フランク永井","R"],
+[1961,"上を向いて歩こう","坂本九",""],
+[1961,"スーダラ節","植木等",""],
+[1962,"いつでも夢を","橋幸夫／吉永小百合","R"],
+[1963,"こんにちは赤ちゃん","梓みちよ","R"],
+[1963,"高校三年生","舟木一夫",""],
+[1964,"愛と死をみつめて","青山和子","R"],
+[1964,"アンコ椿は恋の花","都はるみ",""],
+[1965,"柔","美空ひばり","R"],
+[1965,"函館の女","北島三郎",""],
+[1965,"君といつまでも","加山雄三",""],
+[1966,"霧氷","橋幸夫","R"],
+[1966,"星影のワルツ","千昌夫",""],
+[1967,"ブルー・シャトウ","ジャッキー吉川とブルー・コメッツ","R"],
+[1967,"世界は二人のために","佐良直美",""],
+[1968,"天使の誘惑","黛ジュン","R"],
+[1968,"恋の季節","ピンキーとキラーズ",""],
+[1969,"いいじゃないの幸せならば","佐良直美","R"],
+[1969,"夜明けのスキャット","由紀さおり",""],
+[1969,"長崎は今日も雨だった","内山田洋とクール・ファイブ",""],
+[1970,"今日でお別れ","菅原洋一","R"],
+[1970,"圭子の夢は夜ひらく","藤圭子",""],
+[1970,"知床旅情","加藤登紀子",""],
+[1971,"また逢う日まで","尾崎紀世彦","R"],
+[1971,"わたしの城下町","小柳ルミ子",""],
+[1971,"17才","南沙織",""],
+[1972,"喝采","ちあきなおみ","R"],
+[1972,"瀬戸の花嫁","小柳ルミ子",""],
+[1972,"女のみち","宮史郎とぴんからトリオ",""],
+[1972,"結婚しようよ","吉田拓郎",""],
+[1973,"夜空","五木ひろし","R"],
+[1973,"神田川","南こうせつとかぐや姫",""],
+[1973,"心の旅","チューリップ",""],
+[1974,"襟裳岬","森進一","R"],
+[1974,"昭和枯れすゝき","さくらと一郎",""],
+[1974,"ひと夏の経験","山口百恵",""],
+[1975,"シクラメンのかほり","布施明","R"],
+[1975,"木綿のハンカチーフ","太田裕美",""],
+[1975,"時の過ぎゆくままに","沢田研二",""],
+[1975,"なごり雪","イルカ",""],
+[1975,"22才の別れ","風",""],
+[1976,"北の宿から","都はるみ","R"],
+[1976,"およげ！たいやきくん","子門真人",""],
+[1976,"横須賀ストーリー","山口百恵",""],
+[1977,"勝手にしやがれ","沢田研二","R"],
+[1977,"津軽海峡・冬景色","石川さゆり",""],
+[1977,"渚のシンドバッド","ピンク・レディー",""],
+[1977,"秋桜","山口百恵",""],
+[1978,"UFO","ピンク・レディー","R"],
+[1978,"勝手にシンドバッド","サザンオールスターズ",""],
+[1978,"季節の中で","松山千春",""],
+[1978,"君のひとみは10000ボルト","堀内孝雄",""],
+[1979,"魅せられて","ジュディ・オング","R"],
+[1979,"YOUNG MAN（Y.M.C.A.）","西城秀樹",""],
+[1979,"いとしのエリー","サザンオールスターズ",""],
+[1979,"贈る言葉","海援隊",""],
+[1979,"異邦人","久保田早紀",""],
+[1980,"雨の慕情","八代亜紀","R"],
+[1980,"青い珊瑚礁","松田聖子",""],
+[1980,"ダンシング・オールナイト","もんた＆ブラザーズ",""],
+[1980,"大都会","クリスタルキング",""],
+[1981,"ルビーの指環","寺尾聰","R"],
+[1981,"ギンギラギンにさりげなく","近藤真彦",""],
+[1981,"守ってあげたい","松任谷由実",""],
+[1981,"長い夜","松山千春",""],
+[1982,"北酒場","細川たかし","R"],
+[1982,"セーラー服と機関銃","薬師丸ひろ子",""],
+[1982,"赤いスイートピー","松田聖子",""],
+[1982,"少女A","中森明菜",""],
+[1982,"待つわ","あみん",""],
+[1982,"居酒屋","五木ひろし・木の実ナナ","H"],
+[1983,"矢切の渡し","細川たかし","R"],
+[1983,"探偵物語","薬師丸ひろ子",""],
+[1983,"時をかける少女","原田知世",""],
+[1983,"I LOVE YOU","尾崎豊","H"],
+[1984,"長良川艶歌","五木ひろし","R"],
+[1984,"涙のリクエスト","チェッカーズ",""],
+[1984,"ワインレッドの心","安全地帯",""],
+[1984,"飾りじゃないのよ涙は","中森明菜",""],
+[1985,"ミ・アモーレ","中森明菜","R"],
+[1985,"恋におちて","小林明子",""],
+[1985,"卒業","尾崎豊",""],
+[1985,"セーラー服を脱がさないで","おニャン子クラブ",""],
+[1986,"DESIRE -情熱-","中森明菜","R"],
+[1986,"天城越え","石川さゆり","H"],
+[1986,"My Revolution","渡辺美里",""],
+[1987,"愚か者","近藤真彦","R"],
+[1987,"人生いろいろ","島倉千代子",""],
+[1987,"Get Wild","TM NETWORK",""],
+[1987,"北の旅人","石原裕次郎","H"],
+[1987,"北空港","浜圭介・桂銀淑","H"],
+[1988,"パラダイス銀河","光GENJI","R"],
+[1988,"乾杯","長渕剛",""],
+[1988,"とんぼ","長渕剛",""],
+[1988,"酒よ","吉幾三","H"],
+[1989,"淋しい熱帯魚","Wink","R"],
+[1989,"Diamonds","プリンセス プリンセス",""],
+[1989,"川の流れのように","美空ひばり",""],
+[1990,"おどるポンポコリン","B.B.クィーンズ","R"],
+[1990,"恋唄綴り","堀内孝雄","R"],
+[1990,"浪漫飛行","米米CLUB",""],
+[1990,"さよなら人類","たま",""],
+[1991,"愛は勝つ","KAN","R"],
+[1991,"北の大地","北島三郎","R"],
+[1991,"ラブ・ストーリーは突然に","小田和正",""],
+[1991,"SAY YES","CHAGE&ASKA",""],
+[1991,"どんなときも。","槇原敬之",""],
+[1992,"君がいるだけで","米米CLUB","R"],
+[1992,"白い海峡","大月みやこ","R"],
+[1992,"涙のキッス","サザンオールスターズ",""],
+[1992,"世界中の誰よりきっと","中山美穂&WANDS",""],
+[1993,"無言坂","香西かおり","R"],
+[1993,"YAH YAH YAH","CHAGE&ASKA",""],
+[1993,"ロード","THE 虎舞竜",""],
+[1993,"負けないで","ZARD",""],
+[1994,"innocent world","Mr.Children","DR"],
+[1994,"恋しさと せつなさと 心強さと","篠原涼子",""],
+[1994,"空と君のあいだに","中島みゆき",""],
+[1995,"ズルい女","シャ乱Q","D"],
+[1995,"Overnight Sensation ～時代はあなたに委ねてる～","trf","R"],
+[1995,"シングルベッド","シャ乱Q","HN"],
+[1995,"LOVE LOVE LOVE","DREAMS COME TRUE",""],
+[1995,"ロビンソン","スピッツ",""],
+[1995,"残酷な天使のテーゼ","高橋洋子","HN"],
+[1996,"I'm proud","華原朋美","D"],
+[1996,"Don't wanna cry","安室奈美恵","R"],
+[1996,"チェリー","スピッツ","HN"],
+[1996,"名もなき詩","Mr.Children",""],
+[1997,"CAN YOU CELEBRATE?","安室奈美恵","DR"],
+[1997,"硝子の少年","KinKi Kids",""],
+[1998,"White Love","SPEED","D"],
+[1998,"wanna Be A Dreammaker","globe","R"],
+[1998,"夜空ノムコウ","SMAP",""],
+[1998,"長い間","Kiroro",""],
+[1999,"Automatic","宇多田ヒカル","D"],
+[1999,"Winter,again","GLAY","R"],
+[1999,"LOVEマシーン","モーニング娘。",""],
+[1999,"だんご3兄弟","速水けんたろう・茂森あゆみ",""],
+[2000,"TSUNAMI","サザンオールスターズ","DH"],
+[2000,"桜坂","福山雅治",""],
+[2000,"サウダージ","ポルノグラフィティ","N"],
+[2000,"夏祭り","Whiteberry",""],
+[2001,"fragile","Every Little Thing","D"],
+[2001,"Can You Keep A Secret?","宇多田ヒカル",""],
+[2001,"愛のかたまり","KinKi Kids","N"],
+[2002,"小さな恋のうた","MONGOL800","DHN"],
+[2002,"涙そうそう","夏川りみ","H"],
+[2002,"ワダツミの木","元ちとせ",""],
+[2003,"世界に一つだけの花","SMAP","DH"],
+[2003,"さくら（独唱）","森山直太朗",""],
+[2004,"世界に一つだけの花","SMAP","D"],
+[2004,"ハナミズキ","一青窈","H"],
+[2004,"花","ORANGE RANGE","H"],
+[2004,"Jupiter","平原綾香",""],
+[2004,"奏（かなで）","スキマスイッチ","N"],
+[2005,"花","ORANGE RANGE","D"],
+[2005,"Story","AI","H"],
+[2005,"桜","コブクロ","H"],
+[2005,"さくら","ケツメイシ",""],
+[2005,"粉雪","レミオロメン","H"],
+[2006,"青春アミーゴ","修二と彰","D"],
+[2006,"純恋歌","湘南乃風","H"],
+[2007,"三日月","絢香","D"],
+[2007,"千の風になって","秋川雅史",""],
+[2007,"蕾","コブクロ",""],
+[2008,"キセキ","GReeeeN","DH"],
+[2008,"そばにいるね","青山テルマ feat.SoulJa",""],
+[2008,"愛をこめて花束を","Superfly",""],
+[2008,"366日","HY",""],
+[2009,"キセキ","GReeeeN","D"],
+[2009,"Butterfly","木村カエラ",""],
+[2010,"また君に恋してる","坂本冬美","D"],
+[2010,"ありがとう","いきものがかり",""],
+[2010,"トイレの神様","植村花菜",""],
+[2011,"ヘビーローテーション","AKB48","D"],
+[2011,"マル・マル・モリ・モリ！","薫と友樹、たまにムック。",""],
+[2011,"フライングゲット","AKB48",""],
+[2012,"ヘビーローテーション","AKB48","D"],
+[2013,"女々しくて","ゴールデンボンバー","D"],
+[2013,"恋するフォーチュンクッキー","AKB48",""],
+[2013,"潮騒のメモリー","天野春子（小泉今日子）",""],
+[2013,"高嶺の花子さん","back number","N"],
+[2014,"Let It Go～ありのままで～","松たか子","D"],
+[2014,"ひまわりの約束","秦基博","N"],
+[2014,"ようかい体操第一","Dream5",""],
+[2015,"R.Y.U.S.E.I.","三代目 J Soul Brothers from EXILE TRIBE","D"],
+[2015,"海の声","浦島太郎（桐谷健太）",""],
+[2016,"海の声","浦島太郎（桐谷健太）","D"],
+[2016,"前前前世","RADWIMPS",""],
+[2016,"365日の紙飛行機","AKB48",""],
+[2017,"恋","星野源","D"],
+[2017,"打上花火","DAOKO×米津玄師",""],
+[2018,"Lemon","米津玄師","D"],
+[2018,"U.S.A.","DA PUMP",""],
+[2018,"マリーゴールド","あいみょん","N"],
+[2018,"さよならエレジー","菅田将暉","N"],
+[2019,"Lemon","米津玄師","D"],
+[2019,"白日","King Gnu",""],
+[2019,"パプリカ","Foorin",""],
+[2020,"Pretender","Official髭男dism","D"],
+[2020,"夜に駆ける","YOASOBI",""],
+[2020,"香水","瑛人",""],
+[2020,"紅蓮華","LiSA",""],
+[2020,"水平線","back number","N"],
+[2021,"ドライフラワー","優里","DN"],
+[2021,"うっせぇわ","Ado",""],
+[2022,"ドライフラワー","優里","D"],
+[2022,"新時代","Ado",""],
+[2022,"Subtitle","Official髭男dism",""],
+[2023,"怪獣の花唄","Vaundy","D"],
+[2023,"アイドル","YOASOBI",""],
+[2023,"ケセラセラ","Mrs. GREEN APPLE",""],
+[2024,"怪獣の花唄","Vaundy","D"],
+[2024,"Bling-Bang-Bang-Born","Creepy Nuts",""],
+[2024,"ライラック","Mrs. GREEN APPLE","N"],
+[2025,"ライラック","Mrs. GREEN APPLE","D"],
+[2025,"ダーリン","Mrs. GREEN APPLE","N"],
+[2025,"かわいいだけじゃだめですか？","CUTIE STREET",""],
+[2025,"IRIS OUT","米津玄師","N"],
+[2026,"怪獣の花唄","Vaundy","DN"],
+[2026,"好きすぎて滅！","M!LK","N"]
+];
+const DEC=[["1950","〜1969年","昭和30〜40年代"],["1970","1970年代","昭和45〜54年"],["1980","1980年代","昭和55〜64年・平成元年"],["1990","1990年代","平成2〜11年"],["2000","2000年代","平成12〜21年"],["2010","2010年代","平成22年〜令和元年"],["2020","2020年代","令和2年〜"]];
+const TG={D:["DAM1位","tD"],R:["レコ大","tR"],H:["平成TOP20","tH"],N:["2026年DAM","tN"]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const dk=y=>y<1970?"1950":String(Math.floor(y/10)*10);
+const id=s=>s[0]+"_"+s[1];
+const star=y=>y>=1975&&y<=1999;
+let done={};
+try{done=JSON.parse(localStorage.getItem("karaoke-done")||"{}")||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem("karaoke-done",JSON.stringify(done))}catch(e){}};
+let cur="all";
+const tabs=document.getElementById("tabs"),list=document.getElementById("list"),q=document.getElementById("q"),fStar=document.getElementById("fStar"),fTodo=document.getElementById("fTodo"),spines=document.getElementById("spines");
+tabs.innerHTML='<button class="tab" data-d="all" aria-pressed="true">すべて</button>'+DEC.map(d=>`<button class="tab" data-d="${d[0]}" aria-pressed="false">${d[1]}</button>`).join("");
+function stats(){
+  document.getElementById("sTotal").textContent=S.length;
+  document.getElementById("sDone").textContent=S.filter(s=>done[id(s)]).length;
+  document.getElementById("sStar").textContent=S.filter(s=>star(s[0])).length;
+  const max=Math.max(...DEC.map(d=>S.filter(s=>dk(s[0])===d[0]).length));
+  spines.innerHTML=DEC.map(d=>{const all=S.filter(s=>dk(s[0])===d[0]);const n=all.length,k=all.filter(s=>done[id(s)]).length;
+    return `<button class="sp" data-d="${d[0]}" aria-label="${d[1]}へ。${n}曲中${k}曲覚えた"><span>${k}/${n}</span><div class="bar" style="height:${Math.round(n/max*100)}%"><i style="height:${n?Math.round(k/n*100):0}%"></i></div><b>${d[0]==="1950"?"〜60s":d[0].slice(2)+"s"}</b></button>`}).join("");
+}
+function render(){
+  const w=q.value.trim().toLowerCase();
+  const f=S.filter(s=>(cur==="all"||dk(s[0])===cur)&&(!w||(s[1]+s[2]).toLowerCase().includes(w))&&(!fStar.checked||star(s[0]))&&(!fTodo.checked||!done[id(s)]));
+  if(!f.length){list.innerHTML='<p class="empty">条件に合う曲がありません。検索語や絞り込みを変えてください。</p>';return}
+  list.innerHTML=DEC.map(d=>{const ds=f.filter(s=>dk(s[0])===d[0]);if(!ds.length)return"";
+    const ys=[...new Set(ds.map(s=>s[0]))];
+    return `<section class="dec" id="d${d[0]}"><h2>${d[1]}<small>${d[2]}／${ds.length}曲</small></h2><div class="years">`+ys.map(y=>{const it=ds.filter(s=>s[0]===y);
+      return `<article class="yr"><h3>${y}年<span>${y<=1988?"昭和"+(y-1925):y===1989?"昭和64・平成元":y<=2018?"平成"+(y-1988):y===2019?"平成31・令和元":"令和"+(y-2018)}年${star(y)?"　先輩世代":""}</span></h3><ul>`+it.map(s=>{const k=id(s);
+        return `<li class="${done[k]?"done":""}"><input type="checkbox" data-k="${esc(k)}" aria-label="${esc(s[1])}を覚えた" ${done[k]?"checked":""}><div><div class="t">${esc(s[1])}</div><div class="a">${esc(s[2])}</div>${s[3]?`<div class="tags">${[...s[3]].map(c=>`<span class="tg ${TG[c][1]}">${TG[c][0]}</span>`).join("")}</div>`:""}</div></li>`}).join("")+`</ul></article>`}).join("")+`</div></section>`}).join("");
+}
+function setTab(d){cur=d;for(const b of tabs.querySelectorAll(".tab"))b.setAttribute("aria-pressed",String(b.dataset.d===d));render()}
+tabs.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.d)});
+spines.addEventListener("click",e=>{const b=e.target.closest(".sp");if(!b)return;setTab("all");const t=document.getElementById("d"+b.dataset.d);if(t)t.scrollIntoView({behavior:"smooth"})});
+list.addEventListener("change",e=>{const c=e.target;if(!c.dataset.k)return;if(c.checked)done[c.dataset.k]=1;else delete done[c.dataset.k];save();c.closest("li").classList.toggle("done",c.checked);stats();if(fTodo.checked)render()});
+q.addEventListener("input",render);fStar.addEventListener("change",render);fTodo.addEventListener("change",render);
+stats();render();
+}
+</script>
+</body>
+</html>
