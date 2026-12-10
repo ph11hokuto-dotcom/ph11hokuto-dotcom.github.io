@@ -16,15 +16,7 @@
     --card-asakusa: #ffe9c7; --card-omiya: #dff5e3; --card-ikebukuro: #ffdce6; --card-takadanobaba: #dcecff; --card-shinjuku: #ebe2ff;
     --shadow: 0 10px 30px rgba(180, 90, 120, .18);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg-a: #241832; --bg-b: #2b1830; --bg-c: #16212f;
-      --surface: #1c1420; --text: #f3ecf7; --text-muted: #b6a3c2; --accent: #ff8fb2;
-      --status-normal: #4bcf8f; --status-caution: #ffab5c; --status-closed: #ff8a97; --status-crowded: #b79bf0;
-      --card-asakusa: #3a2c1c; --card-omiya: #1d3324; --card-ikebukuro: #3a1f2a; --card-takadanobaba: #1a2b40; --card-shinjuku: #2c2242;
-      --shadow: 0 10px 30px rgba(0, 0, 0, .45);
-    }
-  }
+  
   * { box-sizing: border-box; }
   /* 画面を引っぱったときにページが上下に動く（バウンドする）のを止める。
      中身が収まらない小さい画面では body の中だけスクロールできる */
@@ -172,6 +164,8 @@
   .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; background: #3a2b3f; color: #fff;
     font-size: .88rem; font-weight: 700; padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow); white-space: nowrap; }
   .toast[hidden] { display: none; }
+/* 2026-12-10 入力欄は16px以上（iPhoneの自動拡大を防ぐ） */
+input,select,textarea{font-size:max(16px,1em)!important}
 </style>
 </head>
 <body>
