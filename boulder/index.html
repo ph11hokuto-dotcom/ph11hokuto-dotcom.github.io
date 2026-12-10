@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="練習と技の手帳">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f3e4c8">
-<link rel="apple-touch-icon" href="icon-boulder-v1-180.png">
-<link rel="icon" href="icon-boulder-v1-180.png">
+<link rel="apple-touch-icon" href="icon-boulder-v2-180.png">
+<link rel="icon" href="icon-boulder-v2-180.png">
 <title>ボルダリング 練習と技の手帳</title>
 <meta name="claude:search" content="ボルダリングの上達に役立つテクニックとトレーニングを、YouTubeの解説動画や記事から集めて整理した手帳ページ。足の技術（エッジ・トウフック・ヒールフック）、体の使い方、オープンハンド、練習ドリルの表、壁の外のトレーニング、ケガ予防、次の練習で試すチェックリストが載っている。クライミングの技術解説、練習メニュー集。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,12 +79,63 @@ footer{font-size:13px;color:var(--sub)}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
 @media(max-width:860px){.heroGrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--sub);font-weight:700}.stack td:empty{display:none}.legend{grid-template-columns:minmax(0,1fr)}}
+/* 2級の壁ノート（.k2 の中だけ） */
+.k2{--bg:#eef6f4; --paper:#ffffff; --fg:#17302c; --muted:#557069; --line:#cfe3de;
+  --accent:#0d8a75; --accent-soft:#dcf2ec;
+  --h1:#e8a33c; --h2:#3b82c4; --h3:#d9536b; --rest:#6d5bd0; --rest-soft:#ecebfb; --warn:#c2410c; --warn-soft:#fdeee4;
+  --display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;}
+.k2{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.8}
+.k2 h1,.k2 h2,.k2 h3{font-family:var(--display);text-wrap:balance;line-height:1.4;margin:0}
+.k2 h1{font-size:clamp(28px,6vw,40px);font-weight:900}
+.k2 h2{font-size:21px;font-weight:700}
+.k2 h3{font-size:16px;font-weight:700}
+.k2 p{margin:0}
+.k2 .note{font-size:13px;color:var(--muted)}
+.k2 .head{background:var(--paper);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.k2 .sec{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.k2 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.k2 .step{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg);border-left:8px solid}
+.k2 .step .no{font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:.1em}
+.k2 .s1{border-color:var(--h1)}
+.k2 .s1 .no{color:var(--h1)}
+.k2 .s2{border-color:var(--h2)}
+.k2 .s2 .no{color:var(--h2)}
+.k2 .s3{border-color:var(--h3)}
+.k2 .s3 .no{color:var(--h3)}
+.k2 .tbl{overflow-x:auto}
+.k2 table{border-collapse:collapse;width:100%;font-size:14px}
+.k2 th,.k2 td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+.k2 th{font-family:var(--display);background:var(--accent-soft);white-space:nowrap}
+.k2 td.k,.k2 td.n{white-space:nowrap}
+.k2 td.k{font-weight:700}
+.k2 .pill{display:inline-block;font-size:12px;font-weight:700;padding:0 8px;border-radius:999px;white-space:nowrap}
+.k2 .p-hard{background:var(--h3);color:var(--paper)}
+.k2 .p-mid{background:var(--h1);color:var(--paper)}
+.k2 .p-move{background:var(--h2);color:var(--paper)}
+.k2 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.k2 .box{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--accent-soft)}
+.k2 .box.rest{background:var(--rest-soft)}
+.k2 .box.rest h3{color:var(--rest)}
+.k2 .box.warn{background:var(--warn-soft)}
+.k2 .box.warn h3{color:var(--warn)}
+.k2 .big{font-family:var(--display);font-weight:900;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+.k2 ul{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.k2 .gyms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.k2 .gym{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.k2 .gym dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.k2 .gym dt{color:var(--muted);white-space:nowrap}
+.k2 .gym dd{margin:0}
+.k2 a{color:var(--accent)}
+.k2 .src li{font-size:13px}
+.k2{display:flex;flex-direction:column;gap:22px;padding:18px;border-radius:16px}
+.k2 .head{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<header class="band hero" style="position:relative"><span class="ver">v1</span>
+<header class="band hero" style="position:relative"><span class="ver">v2</span>
  <div class="wrap heroGrid">
   <div>
    <h1>うまい人は、<br>足で登っている</h1>
@@ -131,7 +182,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
 </header>
 
 <nav class="nav" aria-label="章"><div class="scroll">
- <a href="#feet">足の技術</a><a href="#body">体の使い方</a><a href="#grip">指と保持</a><a href="#drills">練習ドリル</a><a href="#approach">課題への向き合い方</a><a href="#train">壁の外のトレーニング</a><a href="#safe">ケガ予防</a><a href="#next">次の1回で試す</a><a href="#src">出典</a>
+ <a href="#feet">足の技術</a><a href="#body">体の使い方</a><a href="#grip">指と保持</a><a href="#drills">練習ドリル</a><a href="#approach">課題への向き合い方</a><a href="#train">壁の外のトレーニング</a><a href="#safe">ケガ予防</a><a href="#next">次の1回で試す</a><a href="#kyu2">2級の壁ノート</a><a href="#src">出典</a>
 </div></nav>
 
 <main>
@@ -190,9 +241,177 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
 <section class="band alt" id="next"><div class="wrap">
  <i class="tape" style="background:var(--grn)"></i>
  <h2>次のNOBOROCKで試す1回分</h2>
- <p class="lead">上の内容から、1回の練習（約2時間）に入れやすいものを選びました。チェックはこのブラウザに残ります。時間の組み方は<a href="https://claude.ai/artifact/44j87S7LKWJTM8VcLtXRny">2級の壁ノート</a>の練習メニューと合わせて使えます。</p>
+ <p class="lead">上の内容から、1回の練習（約2時間）に入れやすいものを選びました。チェックはこのブラウザに残ります。時間の組み方は、下の章<a href="#kyu2">2級の壁ノート</a>の練習メニューと合わせて使えます。</p>
  <ul class="check" id="checkList"></ul>
  <div class="row"><span class="count" id="count"></span><button type="button" id="reset">チェックを外す</button></div>
+</div></section>
+
+<section class="band" id="kyu2"><div class="wrap">
+ <i class="tape" style="background:var(--pink)"></i>
+ <h2>2級の壁ノート ― 1回2時間と1週間の組み方</h2>
+ <p class="lead">伸び悩みを越える進め方、1回の練習メニュー、1週間の組み方、弱点別の練習、指のケガの防ぎ方、武蔵浦和から通えるジムです（2026年11月19日(木)にまとめた「2級の壁ノート」をこの章に入れました）。</p>
+ <div class="k2">
+  
+
+  <section class="sec">
+    <h2>3段階で進める</h2>
+    <div class="steps">
+      <div class="step s1"><span class="no">STEP 1</span><h3>基礎を見直す</h3><p>力を抜く、重心の移し方、ムーブの正確さ。基礎を飛ばして難しい課題に行くのは効率が悪い。</p></div>
+      <div class="step s2"><span class="no">STEP 2</span><h3>苦手をなくす</h3><p>特に垂壁などの緩い傾斜を増やす。傾斜ごとに登り方が変わるので、いろいろな課題を試す。</p></div>
+      <div class="step s3"><span class="no">STEP 3</span><h3>体を鍛える</h3><p>保持力・筋力・持久力を、限界のグレードで鍛える。</p></div>
+    </div>
+    <p class="note">クライミングジムASKAのブログより。傾斜の話はCLIMBING-netから。</p>
+  </section>
+
+  <section class="sec">
+    <h2>1回の練習メニュー（約2時間）</h2>
+    <p>限界の課題は疲れる前に、体力づくりは後半に回す順番です。ジムに入ってからの流れとして使えます。</p>
+    <div class="tbl"><table>
+      <tr><th>時間</th><th>メニュー</th><th>やり方</th><th>ねらい</th></tr>
+      <tr><td class="n">0:00–0:10</td><td class="k">体を温める</td><td>腕回し・肩甲骨回し・その場で軽く跳ぶ。静的ストレッチはまだしない。</td><td>ケガを防ぐ</td></tr>
+      <tr><td class="n">0:10–0:25</td><td class="k">簡単な課題でアップ</td><td>5〜6級を6〜8本。足を置くときに音を立てないように静かに置く。</td><td>足の正確さ</td></tr>
+      <tr><td class="n">0:25–0:40</td><td class="k">ムーブ練習</td><td>3〜4級の<span class="pill p-move">緩傾斜</span>で苦手な動き（ヒールフック・トゥフック・アウトサイドエッジ）を、1手ずつ止めて確かめる。</td><td>基礎を見直す</td></tr>
+      <tr><td class="n">0:40–1:20</td><td class="k">限界の課題</td><td>2級〜1級を2〜3本選ぶ。オブザベしてから登り、1トライごとに3〜5分休む。1本につき1日5〜6トライまで。スマホで動画を撮る。</td><td>いちばん大事な時間</td></tr>
+      <tr><td class="n">1:20–1:40</td><td class="k">サーキット</td><td>4〜5級を休まず4本続けて登る×3セット。またはリンク課題（3級を2本つなぐ）。</td><td>持久力・保持力</td></tr>
+      <tr><td class="n">1:40–1:50</td><td class="k">体幹</td><td><span class="pill p-hard">強傾斜</span>の下でぶら下がって脚上げ10回×2。プランク30秒×2。</td><td>強傾斜で足が切れない</td></tr>
+      <tr><td class="n">1:50–2:00</td><td class="k">ストレッチ</td><td>手のひら → 前腕 → 上腕 → 肩 → 背中 → 首の順に伸ばす。</td><td>回復を早める</td></tr>
+    </table></div>
+    <p class="note">トライ数・本数・休憩時間は、上の出典の考え方をもとに組んだ目安です。指に痛みがある日は「限界の課題」と「サーキット」を外し、ムーブ練習だけにします。</p>
+  </section>
+
+  <section class="sec">
+    <h2>1週間の組み方</h2>
+    <p>きつい日のあとは同じ部位を48〜72時間休ませます。2種類の日を交互に入れます。</p>
+    <div class="cols">
+      <div class="box">
+        <h3>A 限界の日（週1〜2回）</h3>
+        <ul>
+          <li>上の2時間メニューをそのまま行う。</li>
+          <li>限界の課題は<span class="pill p-hard">強傾斜</span>中心。</li>
+          <li>前の日にきつい練習をしていない、元気な日に入れる。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>B 技術の日（週1回）</h3>
+        <ul>
+          <li>限界の課題を減らし、ムーブ練習とセッションを長くする。</li>
+          <li>苦手な<span class="pill p-move">緩傾斜</span>・垂壁を多めに。</li>
+          <li>店舗を変えると（大宮・池袋・高田馬場）、ふだんと違う課題に出会える。</li>
+        </ul>
+      </div>
+      <div class="box rest">
+        <h3>例: 週3回の場合</h3>
+        <ul>
+          <li>水: B 技術の日</li>
+          <li>土: A 限界の日</li>
+          <li>月: A 限界の日（土から2日あける）</li>
+          <li>フットサルや部活で脚が疲れた翌日は、B にするか休む。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>弱点別の練習メニュー</h2>
+    <div class="tbl"><table>
+      <tr><th>弱点</th><th>練習</th><th>壁</th><th>頻度</th><th>注意</th></tr>
+      <tr><td class="k">力がない</td><td>限界の課題、トレーニングボード</td><td class="n"><span class="pill p-hard">強傾斜</span></td><td class="n">週1〜2</td><td>回復してからやる</td></tr>
+      <tr><td class="k">すぐ疲れる・パンプ</td><td>サーキット、長い課題</td><td class="n"><span class="pill p-mid">緩〜強</span></td><td class="n">週1〜2</td><td>休憩を少なくする</td></tr>
+      <tr><td class="k">体幹が弱い</td><td>サーキット、長い課題</td><td class="n"><span class="pill p-hard">強傾斜</span></td><td class="n">週1〜2</td><td>腰の位置を意識する</td></tr>
+      <tr><td class="k">保持力がない</td><td>サーキット、トレーニングボード</td><td class="n"><span class="pill p-mid">緩〜強</span></td><td class="n">週1〜2</td><td>指が痛い日はやらない</td></tr>
+      <tr><td class="k">動けない・力が抜けない</td><td>ムーブを細かく分けて練習</td><td class="n"><span class="pill p-move">緩傾斜</span></td><td class="n">週2〜4</td><td>肩の力を抜いてゆっくり</td></tr>
+      <tr><td class="k">ムーブが思いつかない</td><td>セッション、課題作り</td><td class="n">―</td><td class="n">週2〜4</td><td>動画を撮る、上級者をまねる</td></tr>
+      <tr><td class="k">オブザベが苦手</td><td>課題作り、セッション</td><td class="n">―</td><td class="n">週2〜4</td><td>登りを頭の中で描く</td></tr>
+    </table></div>
+    <div class="cols">
+      <div class="box">
+        <h3>試したい工夫</h3>
+        <ul>
+          <li><strong>リンク課題</strong>: 3級を2本つないで1本にして、登れる長さを伸ばす。</li>
+          <li><strong>動画で比べる</strong>: 上級者の登りと自分の動画を比べて、力を省ける所を探す。</li>
+          <li><strong>オブザベ</strong>: ホールドの向きから力の入れ方と体の傾け方を決めてから登る。続けると、どこで落ちそうか登る前に分かるようになる。</li>
+          <li>週1回より少ないと上達は難しい（CLIMBING-net）。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>持ち方・足の基本（CLIMBING-net）</h3>
+        <ul>
+          <li>カチ持ちは指を痛めやすいので、小さいホールドのときだけ。</li>
+          <li>スローパーは接する面を広く。ピンチは深く持ち、親指を意識。</li>
+          <li><strong>アウトサイドエッジ</strong>が使えると、横向きの登りが一気に楽になる。</li>
+          <li>ヒールフックは、掛けた足のつま先を向こうへ倒すように体重を乗せる。</li>
+          <li>トゥフックは、足首を曲げて指先を自分の方へ引く。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>指のケガ（パキる）を防ぐ</h2>
+    <div class="cols">
+      <div class="box rest">
+        <h3>休ませる時間</h3>
+        <span class="big">48〜72時間</span>
+        <p>同じ筋肉が回復するまでの目安。連日同じ部位を使い込まない。</p>
+      </div>
+      <div class="box warn">
+        <h3>痛めたら</h3>
+        <span class="big">最低2週間</span>
+        <p>すぐやめて冷やす（もんだり伸ばしたりしない）。完治まではなるべく登らない。軽くても数か月長引くことがある。重いときは手の専門医へ。</p>
+      </div>
+    </div>
+    <ul>
+      <li>原因になりやすい: 細かいホールドを強く握る、ポケットに勢いよく取りに行く、カチ持ち。</li>
+      <li>ウォームアップは軽い全身運動から。冷えた体で静的ストレッチはしない（CLIMBING-net）。</li>
+      <li>ストレッチは登った後が大事。手のひら → 前腕 → 上腕 → 肩 → 背中 → 首の順。</li>
+      <li>肩が上がる、無理な持ち方をするなどの癖を、簡単な課題で直す。</li>
+      <li>指の腱は筋肉より育つのが遅い。キャンパスボードなどの強い負荷は慎重に。</li>
+      <li>皮の再生には2〜4週間。夜にハンドクリームを塗って手袋をして寝る。</li>
+      <li>回復にはタンパク質と睡眠。寝不足だと練習の効果が落ちる。</li>
+    </ul>
+  </section>
+
+  <section class="sec">
+    <h2>武蔵浦和から通えるジム（NOBOROCK以外）</h2>
+    <p class="note">ジム紹介サイトに載っている情報で、古い可能性があります。行く前に公式サイトで確かめてください。NOBOROCKの公式サイトは今回開けませんでした。</p>
+    <div class="gyms">
+      <div class="gym">
+        <h3>エナジークライミングジム 浦和店</h3>
+        <dl>
+          <dt>場所</dt><dd>武蔵浦和駅 徒歩8分（中浦和駅 徒歩6分）</dd>
+          <dt>営業</dt><dd>平日 10:30〜22:30／土日祝 10:00〜21:00</dd>
+          <dt>休み</dt><dd>第1月曜</dd>
+          <dt>料金</dt><dd>登録 1,650円、1日 1,100〜2,200円、月額 12,000〜14,100円</dd>
+        </dl>
+        <p class="note">NOBOROCKを抜けていた間に契約していた「中浦和のジム」かもしれません（未確認）。</p>
+      </div>
+      <div class="gym">
+        <h3>クライミングジム Penguin</h3>
+        <dl>
+          <dt>場所</dt><dd>西浦和駅 徒歩5分（桜区田島4-40-16）</dd>
+          <dt>営業</dt><dd>火〜金 13:00〜23:00／土 11:00〜21:00／日祝 10:00〜20:00</dd>
+          <dt>休み</dt><dd>毎週月曜</dd>
+          <dt>料金</dt><dd>登録 550〜1,100円、1回 1,100〜2,200円、月パス 6,600〜11,000円</dd>
+        </dl>
+        <p class="note">ボルダリング専門。ふだんと違う課題の傾向で、苦手な壁を減らす練習に使えます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>出典</h2>
+    <ul class="src">
+      <li><a href="https://blog.climbing-aska.com/2q-training/" target="_blank" rel="noopener">クライミングジムASKA「2級クライマーにはどうしたらなれるのか」</a></li>
+      <li><a href="https://blog.climbing-aska.com/finger-care/" target="_blank" rel="noopener">クライミングジムASKA「指と手のケア方法」</a></li>
+      <li><a href="https://www.climbing-net.com/general/how-to-hold/" target="_blank" rel="noopener">CLIMBING-net「ホールドの持ち方・足の置き方を知ろう」</a></li>
+      <li><a href="https://www.climbing-net.com/?p=18078" target="_blank" rel="noopener">CLIMBING-net「ホールドの持ち方・足の置き方を知ろう(2)」</a></li>
+      <li><a href="https://www.climbing-net.com/general/warmingup_for_climbers/" target="_blank" rel="noopener">CLIMBING-net「クライマーのためのウォームアップ」</a></li>
+      <li><a href="https://ukclimbing.com/articles/page.php?id=6775" target="_blank" rel="noopener">UKClimbing（目標の課題の選び方）</a></li>
+      <li><a href="https://fitmap.jp/magazine/?p=148999" target="_blank" rel="noopener">fitmap 中浦和・武蔵浦和周辺のジム</a></li>
+      <li><a href="https://fitmap.jp/magazine/?p=151453" target="_blank" rel="noopener">fitmap クライミングジムPenguin</a></li>
+    </ul>
+  </section>
+</div>
 </div></section>
 
 <section class="band" id="src"><div class="wrap">
