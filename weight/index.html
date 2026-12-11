@@ -6,8 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="体重記録">
-<meta name="theme-color" content="#EEF3F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11181D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEF3F6">
 <link rel="icon" href="apple-touch-icon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>ふたりの体重記録</title>
@@ -31,18 +30,7 @@
   --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
   --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #11181D; --surface: #1A242B; --fg: #E6EDF2; --muted: #9AAAB5; --line: #2E3C46;
-    --ori: #F07D9C; --ori-soft: #3A2129; --poko: #6FA0F2; --poko-soft: #1C2B42;
-    --danger: #F08A84; --ok: #7CCB9A; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #11181D; --surface: #1A242B; --fg: #E6EDF2; --muted: #9AAAB5; --line: #2E3C46;
-  --ori: #F07D9C; --ori-soft: #3A2129; --poko: #6FA0F2; --poko-soft: #1C2B42;
-  --danger: #F08A84; --ok: #7CCB9A; color-scheme: dark;
-}
+/* v11: 明るい配色だけにした（暗い配色は入れない） */
 * { box-sizing: border-box; }
 /* 1画面に収める: ページは固定し、グラフが残りの高さを使う。履歴は下から出す一覧の中だけスクロール */
 html { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); -webkit-text-size-adjust: 100%; }
@@ -184,8 +172,34 @@ dialog#goal { margin: auto; width: calc(100% - 32px); max-width: 420px; border-r
 .goal-body { padding: 12px 16px 16px; }
 .goal-body .who-name { font-family: var(--font-display); font-weight: 700; margin: 0 0 8px; }
 #goal .field > span:first-child { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: .78rem; color: var(--muted); }
-#goal .fields { grid-template-columns: 1fr; }
+#goal .fields { grid-template-columns: 1fr 1fr; }
 .goal-body .gst { font-size: .8rem; min-height: 1.3em; margin: 6px 0 0; color: var(--danger); }
+/* v11: 目標は何段階でも（日付までの目標・月の平均の目標） */
+dialog#goal { max-height: calc(100% - 32px); }
+#goal .goal-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#goal [hidden] { display: none !important; }
+.goal-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.goal-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.goal-list li.editing { background: var(--surface); border-style: dashed; }
+.goal-list .no { flex: none; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; }
+.goal-list .gt { flex: 1 1 auto; min-width: 0; font-size: .85rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.goal-list .gt span { white-space: nowrap; }
+.goal-list .gt .gs { white-space: normal; } /* 進み具合は「・」の切れ目でだけ折り返す */
+.goal-list .gt b { font-size: 1rem; }
+.goal-list .gs { display: block; font-size: .74rem; color: var(--muted); }
+.goal-list li.done .gs { color: var(--ok); font-weight: 700; }
+.goal-list li.cur .gs { color: var(--fg); }
+.goal-list .gb { flex: none; display: flex; gap: 4px; }
+.goal-list .gb button { min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: .8rem; white-space: nowrap; }
+.goal-list .gb .x { color: var(--danger); }
+.goal-list .gb .x.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
+.goal-empty { font-size: .85rem; color: var(--muted); margin: 0 0 10px; }
+.goal-form { border-top: 1px dashed var(--line); padding-top: 10px; }
+.gf-title { font-family: var(--font-display); font-weight: 700; font-size: .95rem; margin: 0 0 6px; }
+#goal-type { margin-bottom: 6px; }
+#goal-type button { flex: 1 1 0; min-height: 40px; font-size: .85rem; }
+.goal-form .hint { margin: 0 0 8px; }
+@media (max-width: 360px) { #goal .fields { grid-template-columns: 1fr; } }
 .hist-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 8px; border-bottom: 1px solid var(--line); }
 .hist-head h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0; }
 .btn-close { padding: 6px 14px; border: 1px solid var(--line); background: transparent; color: var(--fg); font-size: .9rem; }
@@ -210,6 +224,8 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   .card.grow { flex: none; }
   #chart { flex: none; height: 200px; }
 }
+/* 2026-12-10 入力欄は16px以上（iPhoneの自動拡大を防ぐ） */
+input,select,textarea{font-size:max(16px,1em)!important}
 </style>
 <script>if (window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)) document.documentElement.classList.add("standalone");</script>
 </head>
@@ -217,7 +233,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
 
 <div class="wrap">
   <header>
-    <h1>ふたりの体重記録<span class="ver">v10</span></h1>
+    <h1>ふたりの体重記録<span class="ver">v11</span></h1>
     <div class="head-btns">
       <button type="button" class="btn-hist" id="open-avg">平均</button>
       <button type="button" class="btn-hist" id="open-hist">履歴</button>
@@ -305,19 +321,28 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     <h2 id="h-goal">目標</h2>
     <button type="button" class="btn-close" id="close-goal">閉じる</button>
   </div>
-  <form class="goal-body" id="goal-form" novalidate>
+  <div class="goal-body">
     <p class="who-name" id="goal-name"></p>
-    <p class="hint">目標の月に記録した体重の平均が、目標の体重以下になれば達成です。</p>
-    <div class="fields">
-      <label class="field"><span>目標の月</span><input type="month" id="goal-m" placeholder="2027-01"></label>
-      <label class="field"><span>その月の平均体重</span><span class="unit"><input type="number" id="goal-w" inputmode="decimal" step="0.1" min="20" max="200" placeholder="00.0"></span></label>
-    </div>
-    <div class="actions">
-      <button type="submit" class="btn-main" id="goal-save">目標を保存</button>
-      <button type="button" class="btn-del" id="goal-del" hidden>目標を消す</button>
-    </div>
-    <p class="gst" id="goal-st" aria-live="polite"></p>
-  </form>
+    <ol class="goal-list" id="goal-list"></ol>
+    <form class="goal-form" id="goal-form" novalidate>
+      <p class="gf-title" id="gf-title">目標を足す</p>
+      <div class="range" id="goal-type" role="group" aria-label="目標の種類">
+        <button type="button" data-type="day" aria-pressed="true">日付までに</button>
+        <button type="button" data-type="month" aria-pressed="false">月の平均で</button>
+      </div>
+      <p class="hint" id="goal-hint"></p>
+      <div class="fields">
+        <label class="field" id="gf-day"><span>いつまでに</span><input type="date" id="goal-d"></label>
+        <label class="field" id="gf-month" hidden><span>目標の月</span><input type="month" id="goal-m" placeholder="2027-01"></label>
+        <label class="field"><span id="goal-w-lbl">目標の体重</span><span class="unit"><input type="number" id="goal-w" inputmode="decimal" step="0.1" min="20" max="200" placeholder="00.0"></span></label>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-main" id="goal-save">目標を足す</button>
+        <button type="button" class="btn-del" id="goal-cancel" hidden>やめる</button>
+      </div>
+      <p class="gst" id="goal-st" aria-live="polite"></p>
+    </form>
+  </div>
 </dialog>
 
 <dialog id="stamp" class="sheet" aria-labelledby="h-stamp">
@@ -342,7 +367,10 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   const $ = (id) => document.getElementById(id);
   const rows = new Map(); // date -> {orishi, pokoshi}
   let cfg = null, ready = false, loaded = false, busy = false;
-  let goals = {}; // who -> {weight, date}（スプレッドシートの「目標」シート）
+  // 目標（v11: 1人いくつでも。スプレッドシートの「目標一覧」シート）
+  // who -> [{type: "day"（日付までに）| "month"（月の平均で）, weight, date: "yyyy-MM-dd" | "yyyy-MM"}]（締め切りの早い順）
+  let goalList = { orishi: [], pokoshi: [] };
+  let goalListOk = false; // 保存先が目標の一覧に対応しているか（Apps Script v3 を貼り替え済みか）
   const heights = { orishi: 148, pokoshi: 159 }; // 身長(cm)で固定。BMIの計算に使う
   let rangeDays = 90, listLimit = 30, delTimer = null;
 
@@ -364,6 +392,76 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     let sum = 0, n = 0;
     rows.forEach((r, d) => { const v = num(r[k]); if (v != null && ymOf(d) === ym) { sum += v; n++; } });
     return n ? { avg: sum / n, n: n } : null;
+  }
+  // ---- 目標の計算 ----
+  const CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫";
+  const todayIso = () => iso(new Date());
+  const monthEnd = (ym) => { const [y, m] = ym.split("-").map(Number); return iso(new Date(y, m, 0)); };
+  const goalEnd = (g) => (g.type === "day" ? g.date : monthEnd(g.date)); // 締め切りの日
+  const sortGoals = (list) => list.slice().sort((a, b) => (goalEnd(a) < goalEnd(b) ? -1 : goalEnd(a) > goalEnd(b) ? 1 : 0));
+  const goalsOf = (k) => goalList[k] || [];
+  // 目標の見出し:「12/23(水)までに」「1月の平均」
+  // 目標の文:「12/23(水)までに 50.0kg」「1月の平均を 53.0kg以下に」
+  const goalText = (g) => goalWhen(g) + (g.type === "day" ? "に " + fmt(g.weight) + "kg" : "を " + fmt(g.weight) + "kg以下に");
+  const goalWhen = (g, short) => (g.type === "day" ? (short ? md(g.date) : (g.date.slice(0, 4) === String(new Date().getFullYear()) ? "" : g.date.slice(0, 4) + "/") + label(g.date)) + "まで" : (short ? shortMonth(g.date) : monthLabel(g.date)) + "の平均");
+  // いま取り組んでいる目標（締め切りがまだ来ていない中でいちばん早いもの。全部過ぎていたら最後のもの）
+  function curGoal(k) {
+    const list = goalsOf(k), t = todayIso();
+    if (!list.length) return null;
+    let i = list.findIndex((g) => goalEnd(g) >= t);
+    if (i < 0) i = list.length - 1;
+    return { g: list[i], i: i, n: list.length };
+  }
+  // その日までの最後の記録
+  function lastUpTo(k, d) {
+    let best = null;
+    rows.forEach((r, dd) => { const v = num(r[k]); if (v != null && dd <= d && (!best || dd > best.d)) best = { d: dd, v: v }; });
+    return best;
+  }
+  // 目標の進み具合 → { state: "done"（達成）| "miss"（期限が過ぎて届かず）| "go"（取り組み中）| "none", text }
+  function goalState(k, g) {
+    const t = todayIso(), passed = goalEnd(g) < t;
+    if (g.type === "day") {
+      const last = lastUpTo(k, passed ? g.date : t);
+      if (!last) return { state: "none", text: "記録がありません" };
+      const r = Math.round((last.v - g.weight) * 10) / 10;
+      if (r <= 0) return { state: "done", text: (passed ? "達成！" : "達成！ いま") + " " + fmt(last.v) + "kg" };
+      if (passed) return { state: "miss", text: "あと " + r.toFixed(1) + "kgでした（" + fmt(last.v) + "kg）" };
+      const days = Math.round((parse(g.date).getTime() - parse(t).getTime()) / 86400000);
+      return { state: "go", text: "あと " + r.toFixed(1) + "kg・" + (days > 0 ? "残り" + days + "日" : "今日まで") };
+    }
+    const gm = g.date, cm = ymOf(t);
+    if (gm < cm) { // 目標の月が終わった
+      const a = monthAvg(k, gm);
+      if (!a) return { state: "miss", text: "その月の記録がありません" };
+      const r = Math.round((a.avg - g.weight) * 10) / 10;
+      return r <= 0 ? { state: "done", text: "達成！ 平均 " + fmt(a.avg) + "kg" } : { state: "miss", text: "平均 " + fmt(a.avg) + "kg・あと " + r.toFixed(1) + "kgでした" };
+    }
+    const a = monthAvg(k, cm); // 目標の月までは、今月の平均で進み具合を見る
+    if (!a) return { state: "none", text: "今月の記録がありません" };
+    const r = Math.round((a.avg - g.weight) * 10) / 10, now = "今月の平均 " + fmt(a.avg) + "kg";
+    if (r <= 0) return { state: "done", text: now + "・" + (gm === cm ? "達成ペース！" : "目標以下！") };
+    return { state: "go", text: now + "・あと " + r.toFixed(1) + "kg" };
+  }
+  // 古い保存先（Apps Script v2）の「1人1つの目標」を一覧の形にする（月末の日付は v10 の月の平均の目標）
+  function fromOldGoals(goals) {
+    const out = { orishi: [], pokoshi: [] };
+    PEOPLE.forEach((p) => {
+      const g = goals && goals[p.key];
+      if (!g || num(g.weight) == null || !/^\d{4}-\d{2}-\d{2}$/.test(g.date || "")) return;
+      out[p.key] = monthEnd(ymOf(g.date)) === g.date ? [{ type: "month", weight: g.weight, date: ymOf(g.date) }] : [{ type: "day", weight: g.weight, date: g.date }];
+    });
+    return out;
+  }
+  function setGoalList(list) {
+    const out = { orishi: [], pokoshi: [] };
+    list.forEach((g) => {
+      if (!g || !out[g.who] || num(g.weight) == null) return;
+      if (g.type === "day" ? !/^\d{4}-\d{2}-\d{2}$/.test(g.date) : g.type === "month" ? !/^\d{4}-\d{2}$/.test(g.date) : true) return;
+      out[g.who].push({ type: g.type, weight: g.weight, date: g.date });
+    });
+    PEOPLE.forEach((p) => { out[p.key] = sortGoals(out[p.key]); });
+    goalList = out;
   }
   const nameOf = (k) => PEOPLE.find((p) => p.key === k).name;
   const colorOf = (k) => PEOPLE.find((p) => p.key === k).color;
@@ -432,45 +530,113 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   });
 
   // ---- 目標の画面 ----
-  let goalWho = null;
+  // 一覧（締め切りの早い順に①②③…）と、その下の「目標を足す・直す」欄
+  const GOAL_MAX = 12;
+  let goalWho = null, goalType = "day", editIdx = -1, xTimer = null;
   function openGoal(k) {
     goalWho = k;
-    const g = goals[k];
     $("goal-name").textContent = nameOf(k) + "の目標";
     $("goal-name").style.color = colorOf(k);
-    $("goal-w").value = g && num(g.weight) != null ? fmt(g.weight) : "";
-    if (g && g.date) $("goal-m").value = ymOf(g.date);
-    else { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1); $("goal-m").value = ymOf(iso(d)); } // 最初の案は来月
-    $("goal-del").hidden = !g; $("goal-st").textContent = "";
-    $("goal-save").disabled = !ready;
+    $("goal-st").textContent = goalListOk || !ready ? "" : "目標をいくつも保存するには、保存先（Apps Script）の更新が必要です。ぽこしに伝えてください。";
+    resetGoalForm();
     $("goal").showModal();
+    $("goal").querySelector(".goal-body").scrollTop = 0;
   }
+  function renderGoalList() {
+    const list = goalsOf(goalWho), cur = curGoal(goalWho), col = colorOf(goalWho);
+    $("goal-list").hidden = !list.length;
+    $("goal-list").innerHTML = list.map((g, i) => {
+      const st = goalState(goalWho, g), isCur = cur && cur.i === i && st.state !== "done";
+      return '<li class="' + (st.state === "done" ? "done" : "") + (isCur ? " cur" : "") + (i === editIdx ? " editing" : "") + '"' + (isCur ? ' style="box-shadow: inset 0 0 0 2px ' + col + '"' : "") + ">"
+        + '<span class="no" style="color:' + col + '" aria-label="' + (i + 1) + '段目">' + CIRC[i] + "</span>"
+        + '<span class="gt"><span>' + goalWhen(g) + (g.type === "day" ? "に" : "を") + "</span> <span><b>" + fmt(g.weight) + "</b>kg" + (g.type === "month" ? "以下に" : "") + "</span>"
+        + '<span class="gs">' + ((isCur ? "いまの目標・" : "") + st.text).split("・").map((x) => "<span>" + x + "</span>").join("・") + "</span></span>"
+        + '<span class="gb"><button type="button" data-edit="' + i + '">直す</button><button type="button" class="x" data-x="' + i + '">消す</button></span></li>';
+    }).join("");
+    let note = $("goal").querySelector(".goal-empty");
+    if (!list.length) {
+      if (!note) { note = document.createElement("p"); note.className = "goal-empty"; $("goal-list").after(note); }
+      note.textContent = "目標はまだありません。下で足せます。段階ごとにいくつでも足せます（例: 12月末までに55kg → 1月の平均54kg）。";
+    } else if (note) note.remove();
+  }
+  function setGoalType(t) {
+    goalType = t;
+    $("goal-type").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === t)));
+    $("gf-day").hidden = t !== "day"; $("gf-month").hidden = t !== "month";
+    $("goal-w-lbl").textContent = t === "day" ? "目標の体重" : "その月の平均体重";
+    $("goal-hint").textContent = t === "day"
+      ? "その日までに体重が目標以下になれば達成です。"
+      : "その月に記録した体重の平均が目標以下になれば達成です。";
+  }
+  // 足す欄を空に戻す（日付の最初の案は、いちばん後の目標の1か月後。目標がなければ3か月後・来月）
+  function resetGoalForm() {
+    editIdx = -1;
+    const list = goalsOf(goalWho), last = list.length ? goalEnd(list[list.length - 1]) : null;
+    const base = last && last >= todayIso() ? parse(last) : new Date();
+    const d = new Date(base); d.setMonth(d.getMonth() + (last ? 1 : 3)); $("goal-d").value = iso(d);
+    const m = new Date(base.getFullYear(), base.getMonth() + 1, 1); $("goal-m").value = ymOf(iso(m));
+    $("goal-w").value = "";
+    setGoalType(goalType);
+    $("gf-title").textContent = list.length ? "次の段階の目標を足す" : "目標を足す";
+    $("goal-save").textContent = "目標を足す";
+    $("goal-cancel").hidden = true;
+    $("goal-save").disabled = !ready || busy || list.length >= GOAL_MAX;
+    if (list.length >= GOAL_MAX) $("gf-title").textContent = "目標は" + GOAL_MAX + "個までです（終わったものを消すと足せます）";
+    renderGoalList();
+  }
+  function startEdit(i) {
+    const g = goalsOf(goalWho)[i]; if (!g) return;
+    editIdx = i;
+    setGoalType(g.type);
+    if (g.type === "day") $("goal-d").value = g.date; else $("goal-m").value = g.date;
+    $("goal-w").value = fmt(g.weight);
+    $("gf-title").textContent = CIRC[i] + " の目標を直す";
+    $("goal-save").textContent = "変更する"; $("goal-cancel").hidden = false;
+    $("goal-save").disabled = !ready || busy;
+    $("goal-st").textContent = "";
+    renderGoalList();
+    $("goal-form").scrollIntoView({ block: "nearest" });
+  }
+  function disarmX() { clearTimeout(xTimer); $("goal-list").querySelectorAll(".x.armed").forEach((b) => { b.classList.remove("armed"); b.textContent = "消す"; }); }
+  $("goal-list").addEventListener("click", (e) => {
+    const eb = e.target.closest("button[data-edit]"); if (eb) { disarmX(); startEdit(Number(eb.dataset.edit)); return; }
+    const xb = e.target.closest("button[data-x]"); if (!xb) return;
+    if (!xb.classList.contains("armed")) { disarmX(); xb.classList.add("armed"); xb.textContent = "もう一度"; xTimer = setTimeout(disarmX, 4000); return; }
+    const i = Number(xb.dataset.x), list = goalsOf(goalWho).filter((_, j) => j !== i), g = goalsOf(goalWho)[i];
+    saveGoals(list, nameOf(goalWho) + "の目標「" + goalText(g) + "」を消しました。");
+  });
+  $("goal-type").addEventListener("click", (e) => { const b = e.target.closest("button[data-type]"); if (b) { setGoalType(b.dataset.type); $("goal-st").textContent = ""; } });
+  $("goal-cancel").addEventListener("click", () => { $("goal-st").textContent = ""; resetGoalForm(); });
   $("close-goal").addEventListener("click", () => $("goal").close());
   $("goal").addEventListener("click", (e) => { if (e.target === $("goal")) $("goal").close(); });
-  async function saveGoal(w, d) {
+  async function saveGoals(list, msg) {
     if (!ready || busy) return;
     busy = true; $("goal-save").disabled = true; $("goal-st").textContent = "";
     try {
-      const res = await call({ action: "goal", who: goalWho, weight: w, date: d });
-      if (!res.goals) throw Object.assign(new Error("old"), { code: "old_script" });
+      const res = await call({ action: "goals", who: goalWho, list: list });
+      if (!Array.isArray(res.goalList)) throw Object.assign(new Error("old"), { code: "old_script" });
       apply(res);
-      $("goal").close();
-      setStatus(nameOf(goalWho) + (w == null ? "の目標を消しました。" : "の目標を「" + monthLabel(ymOf(d)) + "の平均 " + fmt(w) + "kg」にしました。"), "ok");
+      busy = false;
+      resetGoalForm();
+      setStatus(msg, "ok");
     } catch (err) {
       $("goal-st").textContent = err && (err.code === "old_script" || err.code === "bad_request")
         ? "目標を保存できませんでした。保存先（Apps Script）の更新がまだのようです。ぽこしに伝えてください。"
         : "保存できませんでした。通信状態を確かめて、もう一度押してください。";
-    } finally { busy = false; $("goal-save").disabled = !ready; }
+    } finally { busy = false; $("goal-save").disabled = !ready || (editIdx < 0 && goalsOf(goalWho).length >= GOAL_MAX); }
   }
   $("goal-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const w = Math.round(parseFloat($("goal-w").value) * 10) / 10, ym = ($("goal-m").value || "").trim();
-    if (!/^\d{4}-\d{2}$/.test(ym)) { $("goal-st").textContent = "目標の月を選んでください（例: 2027-01）。"; return; }
-    if (!isFinite(w) || w < 20 || w > 200) { $("goal-st").textContent = "平均体重は20〜200kgの数字で入れてください（例: 54.0）。"; return; }
-    const [gy, gm] = ym.split("-").map(Number), d = iso(new Date(gy, gm, 0)); // 保存はその月の最終日として残す
-    saveGoal(w, d);
+    const w = Math.round(parseFloat($("goal-w").value) * 10) / 10;
+    const d = goalType === "day" ? ($("goal-d").value || "").trim() : ($("goal-m").value || "").trim();
+    if (goalType === "day" && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { $("goal-st").textContent = "いつまでに、の日付を入れてください。"; return; }
+    if (goalType === "month" && !/^\d{4}-\d{2}$/.test(d)) { $("goal-st").textContent = "目標の月を選んでください（例: 2027-01）。"; return; }
+    if (!isFinite(w) || w < 20 || w > 200) { $("goal-st").textContent = "体重は20〜200kgの数字で入れてください（例: 54.0）。"; return; }
+    const g = { type: goalType, weight: w, date: d }, list = goalsOf(goalWho).slice();
+    if (list.some((x, j) => j !== editIdx && x.type === g.type && x.date === g.date)) { $("goal-st").textContent = "同じ" + (g.type === "day" ? "日付" : "月") + "の目標がもうあります。そちらを「直す」で変えてください。"; return; }
+    if (editIdx >= 0) list[editIdx] = g; else list.push(g);
+    saveGoals(sortGoals(list), nameOf(goalWho) + "の目標「" + goalText(g) + "」を" + (editIdx >= 0 ? "直しました。" : "足しました。"));
   });
-  $("goal-del").addEventListener("click", () => saveGoal(null, null));
   $("stats").addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     if (e.target.closest("button")) return; // 枠の中のボタン（目標・スタンプ）はボタンとして押す
@@ -655,24 +821,20 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   }
 
   // 目標の行: 「目標 12月の平均 54.0kg」「今月の平均 55.2kg・あと 1.2kg」（月の平均体重で判定する）
+  // v11: いま取り組んでいる目標（締め切りがまだ来ていない中でいちばん早いもの）を出す。段階が2つ以上なら「②/3」も
   function goalLine(k) {
-    const g = goals[k];
-    if (!g || num(g.weight) == null || !g.date) return '<div class="g">目標はまだありません</div>';
-    const gm = ymOf(g.date), cm = ymOf(iso(new Date()));
-    const head = "<span>目標 " + shortMonth(gm) + "平均</span> <span><b>" + fmt(g.weight) + "</b>kg</span>";
-    if (gm < cm) { // 目標の月が終わった
-      const a = monthAvg(k, gm);
-      if (!a) return '<div class="g">' + head + "<br><span>その月の記録がありません</span></div>";
-      const r = Math.round((a.avg - g.weight) * 10) / 10;
-      return r <= 0
-        ? '<div class="g done">' + head + "<br><b>達成！</b> <span>平均 " + fmt(a.avg) + "kg</span></div>"
-        : '<div class="g">' + head + "<br><span>平均 " + fmt(a.avg) + "kg</span> <span>あと " + r.toFixed(1) + "kgでした</span></div>";
-    }
-    const a = monthAvg(k, cm); // 目標の月までは、今月の平均で進み具合を見る
-    if (!a) return '<div class="g">' + head + "<br><span>今月の記録なし</span></div>";
-    const r = Math.round((a.avg - g.weight) * 10) / 10, now = "<span>今月 " + fmt(a.avg) + "kg</span>";
-    if (r <= 0) return '<div class="g done">' + head + "<br>" + now + " <span><b>" + (gm === cm ? "達成ペース！" : "目標以下！") + "</b></span></div>";
-    return '<div class="g">' + head + "<br>" + now + " <span>あと<b>" + r.toFixed(1) + "</b>kg</span></div>";
+    const c = curGoal(k);
+    if (!c) return '<div class="g">目標はまだありません</div>';
+    const g = c.g, st = goalState(k, g);
+    const no = c.n > 1 ? CIRC[c.i] + "/" + c.n : "";
+    const head = "<span>目標" + no + " " + goalWhen(g, true) + "</span> <span><b>" + fmt(g.weight) + "</b>kg</span>";
+    // 「あと 1.2kg・残り20日」の数字を太字にする
+    const txt = st.text.replace(/あと ([\d.]+)kg/, "あと <b>$1</b>kg").split("・").map((x) => "<span>" + x + "</span>").join(" ");
+    return '<div class="g' + (st.state === "done" ? " done" : "") + '">' + head + "<br>" + txt + "</div>";
+  }
+  // グラフに引く目標の線（ふたりそれぞれ、いま取り組んでいる目標）
+  function chartGoals() {
+    return PEOPLE.map((p) => { const c = curGoal(p.key); return c ? { p: p, v: c.g.weight, g: c.g, no: c.n > 1 ? CIRC[c.i] : "" } : null; }).filter(Boolean);
   }
 
   function niceStep(span, maxTicks) {
@@ -696,7 +858,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     const bk = who(), showBmi = num(heights[bk]) != null; // 選んでいる人のBMI目盛りを右端に出す
     const m = { l: 34, r: showBmi ? 36 : 12, t: 18, b: 22 };
     const iw = W - m.l - m.r, ih = H - m.t - m.b;
-    const gls = PEOPLE.filter((p) => goals[p.key] && num(goals[p.key].weight) != null).map((p) => ({ p: p, v: goals[p.key].weight }));
+    const gls = chartGoals();
     const vals = all.map((x) => x.v).concat(gls.map((g) => g.v)); // 目標の線もグラフに入るように
     let vmin = Math.min(...vals), vmax = Math.max(...vals);
     if (vmax - vmin < 1) { const c = (vmax + vmin) / 2; vmin = c - 0.5; vmax = c + 0.5; }
@@ -732,7 +894,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     gls.forEach((g) => {
       const yy = y(g.v).toFixed(1);
       s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + g.p.color + '" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>';
-      s += '<text x="' + (m.l + 4) + '" y="' + (Number(yy) - 4) + '" font-size="10" font-weight="700" fill="' + g.p.color + '">' + g.p.name + "の目標 " + fmt(g.v) + "</text>";
+      s += '<text x="' + (m.l + 4) + '" y="' + (Number(yy) - 4) + '" font-size="10" font-weight="700" fill="' + g.p.color + '">' + g.p.name + "の目標" + g.no + " " + fmt(g.v) + "（" + goalWhen(g.g, true) + "）</text>";
     });
     // 線と点
     series.forEach((sr) => {
@@ -815,7 +977,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
   function renderAvg() {
     const per = buildPeriods(), nowKey = perKey(iso(new Date())), unit = avgMode === "week" ? "週" : "月";
     $("avg-th").textContent = unit;
-    $("avg-hint").textContent = (avgMode === "week" ? "週は月曜〜日曜。" : "") + "平均は、その" + unit + "に記録した日の体重の平均です。小さい数字は記録した日数と、前の" + unit + "（記録のある" + unit + "）との差です。" + (avgMode === "month" ? "🎯は目標の月です。" : "");
+    $("avg-hint").textContent = (avgMode === "week" ? "週は月曜〜日曜。" : "") + "平均は、その" + unit + "に記録した日の体重の平均です。小さい数字は記録した日数と、前の" + unit + "（記録のある" + unit + "）との差です。" + (avgMode === "month" ? "🎯は「月の平均」の目標を立てた月です。" : "");
     // 表
     const keys = Array.from(per.keys()).sort();
     const prev = {}; // 人ごとの、ひとつ前の平均
@@ -827,9 +989,9 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
         let sub = a.n + "日";
         if (prev[p.key] != null) { const df = Math.round((a.avg - prev[p.key]) * 10) / 10; sub += " · " + (df > 0 ? "+" : df < 0 ? "−" : "±") + Math.abs(df).toFixed(1); }
         prev[p.key] = a.avg;
-        const g = goals[p.key];
+        const g = avgMode === "month" ? goalsOf(p.key).find((x) => x.type === "month" && x.date === key) : null; // その月の「月の平均」の目標
         let cls = "", mark = "";
-        if (avgMode === "month" && g && num(g.weight) != null && g.date && ymOf(g.date) === key) {
+        if (g) {
           const hit = a.avg <= g.weight + 1e-9;
           cls = hit ? ' class="hit"' : ' class="miss"'; mark = "🎯";
           sub = (hit ? "目標クリア " : "目標 " + fmt(g.weight) + " · ") + sub;
@@ -847,7 +1009,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     if (!all.length) { box.innerHTML = '<div class="empty">最近12' + (avgMode === "week" ? "週" : "か月") + "の記録はありません。</div>"; return; }
     const W = Math.max(260, Math.round(box.clientWidth || 600)), H = Math.max(160, Math.round(box.clientHeight || 210));
     const m = { l: 34, r: 10, t: 16, b: 22 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
-    const gls = PEOPLE.filter((p) => goals[p.key] && num(goals[p.key].weight) != null && goals[p.key].date).map((p) => ({ p: p, v: goals[p.key].weight, ym: ymOf(goals[p.key].date) }));
+    const gls = chartGoals();
     const vals = all.concat(gls.map((g) => g.v));
     let vmin = Math.min(...vals), vmax = Math.max(...vals);
     if (vmax - vmin < 1) { const c = (vmax + vmin) / 2; vmin = c - 0.5; vmax = c + 0.5; }
@@ -867,7 +1029,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     gls.forEach((g) => {
       const yy = y(g.v).toFixed(1);
       s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + g.p.color + '" stroke-width="1.5" stroke-dasharray="6 4" opacity=".85"/>';
-      s += '<text x="' + (m.l + 4) + '" y="' + (Number(yy) - 4) + '" font-size="10" font-weight="700" fill="' + g.p.color + '">' + g.p.name + "の目標 " + fmt(g.v) + "（" + monthLabel(g.ym) + "の平均）</text>";
+      s += '<text x="' + (m.l + 4) + '" y="' + (Number(yy) - 4) + '" font-size="10" font-weight="700" fill="' + g.p.color + '">' + g.p.name + "の目標" + g.no + " " + fmt(g.v) + "（" + goalWhen(g.g, true) + "）</text>";
     });
     series.forEach((sr) => {
       let path = "", prevNull = true;
@@ -953,7 +1115,8 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
 
   function apply(data) {
     const list = Array.isArray(data) ? data : data.rows;
-    if (data && data.goals) { goals = data.goals; store("goals", JSON.stringify(goals)); }
+    if (data && Array.isArray(data.goalList)) { goalListOk = true; setGoalList(data.goalList); store("goalList", JSON.stringify(data.goalList)); }
+    else if (data && data.goals) { goalListOk = false; goalList = fromOldGoals(data.goals); } // 保存先がまだ v2 のとき
     if (data && Array.isArray(data.stamps)) { stampOk = true; setStamps(data.stamps); store("stamps", JSON.stringify(data.stamps)); }
     rows.clear();
     list.forEach((r) => {
@@ -998,7 +1161,7 @@ td .b { display: block; font-size: .72rem; line-height: 1.2; color: var(--muted)
     notice("このページはまだ設定されていません。ぽこしから送られた「設定リンク」を開いてください。", true);
     renderAll();
   } else {
-    try { const g = JSON.parse(recall("goals") || "null"); if (g && typeof g === "object") goals = g; } catch (e) {}
+    try { const g = JSON.parse(recall("goalList") || "null"); if (Array.isArray(g)) setGoalList(g); else { const o = JSON.parse(recall("goals") || "null"); if (o && typeof o === "object") goalList = fromOldGoals(o); } } catch (e) {}
     try { const s = JSON.parse(recall("stamps") || "null"); if (Array.isArray(s)) setStamps(s); } catch (e) {}
     try { const cached = JSON.parse(recall("rows") || "null"); if (Array.isArray(cached)) apply(cached); } catch (e) {}
     load();
