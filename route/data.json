@@ -1,35 +1,23 @@
 {
   "stores": {
     "asakusa": {
-      "lastChecked": "2026-12-07 08:49",
-      "nextRouteSet": {
-        "startDate": "2026-12-06",
-        "endDate": "2026-12-08",
-        "firstDayNote": "17:00〜 close",
-        "lastDayNote": "18:30〜 open"
-      },
-      "prevRouteSet": "2026-11-10",
+      "lastChecked": "2026-12-14 08:48",
+      "prevRouteSet": "2026-12-08",
       "regularHours": {
         "weekday": "10:00〜23:00",
         "weekend": "10:00〜21:00"
       }
     },
     "ikebukuro": {
-      "lastChecked": "2026-12-07 08:49",
-      "nextRouteSet": {
-        "startDate": "2026-12-06",
-        "endDate": "2026-12-08",
-        "firstDayNote": "17:00〜 close",
-        "lastDayNote": "18:30〜 open"
-      },
-      "prevRouteSet": "2026-11-10",
+      "lastChecked": "2026-12-14 08:48",
+      "prevRouteSet": "2026-12-08",
       "regularHours": {
         "weekday": "10:00〜23:00",
         "weekend": "10:00〜21:00"
       }
     },
     "omiya": {
-      "lastChecked": "2026-12-07 08:49",
+      "lastChecked": "2026-12-14 08:48",
       "nextRouteSet": {
         "startDate": "2027-01-03",
         "endDate": "2027-01-05",
@@ -43,7 +31,7 @@
       }
     },
     "takadanobaba": {
-      "lastChecked": "2026-12-07 08:49",
+      "lastChecked": "2026-12-14 08:48",
       "nextRouteSet": {
         "startDate": "2027-01-03",
         "endDate": "2027-01-05",
@@ -61,7 +49,7 @@
       }
     },
     "shinjuku": {
-      "lastChecked": "2026-12-07 08:49",
+      "lastChecked": "2026-12-14 08:48",
       "prevRouteSet": "2026-11-25",
       "regularHours": {
         "weekday": "10:00〜23:00",
