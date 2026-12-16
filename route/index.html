@@ -133,14 +133,35 @@
   .pv.mark .preview { max-height: none; height: auto; }
   .pv.mark { touch-action: manipulation; cursor: crosshair; }
   .dots { position: absolute; inset: 0; pointer-events: none; }
-  .dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid; box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 1.5px #fff; }
-  .dot.old { opacity: .9; }
-  .ph .dot { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-width: 2px; box-shadow: 0 0 0 1px #fff; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .8rem; color: var(--text-muted); margin: -2px 2px 10px; font-variant-numeric: tabular-nums; }
+  /* 2026-12-16 丸を小さく（ズームすれば読める大きさ）。赤○＝一撃、緑○＝2回以上、×＝まだ */
+  .dot { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; border: 2px solid; box-shadow: 0 0 0 1px #fff, inset 0 0 0 1px #fff; }
+  .dot.r { border-color: #ff2d55; }
+  .dot.g { border-color: #19b34a; }
+  .dot.x { border: 0; box-shadow: none; filter: drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff); }
+  .dot.x::before, .dot.x::after { content: ''; position: absolute; left: -1px; top: 4px; width: 13px; height: 2.5px; background: #2f6fff; border-radius: 2px; transform: rotate(45deg); }
+  .dot.x::after { transform: rotate(-45deg); }
+  .dot.old { opacity: .75; }
+  .ph .dot { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-width: 1.5px; box-shadow: 0 0 0 .5px #fff; }
+  .ph .dot.x { border: 0; }
+  .ph .dot.x::before, .ph .dot.x::after { left: -1px; top: 1.5px; width: 7px; height: 1.5px; box-shadow: none; }
+  .legend { display: flex; gap: 6px; margin: -2px 0 10px; }
   .legend[hidden] { display: none; }
-  .legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .legend i { width: 11px; height: 11px; border-radius: 50%; border: 3px solid; display: inline-block; }
-  .legend .cur { color: var(--text); font-weight: 800; }
+  .legend button { flex: 1; border: 2px solid #e6cbd8; background: var(--surface); color: var(--text-muted); font-weight: 700; font-size: .85rem; min-height: 44px; padding: 4px 2px; border-radius: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .legend button.sel { border-color: var(--text); color: var(--text); background: #fff; box-shadow: 0 2px 8px rgba(58, 43, 63, .18); }
+  .legend b { font-size: 1.05rem; }
+  .legend .lr b { color: #ff2d55; } .legend .lg b { color: #19b34a; } .legend .lx b { color: #2f6fff; }
+  /* エナジー中浦和 1階の課題ボタン（オレンジ1〜15・水色1〜15） */
+  .board { background: var(--surface); border-radius: 18px; padding: 10px 10px 12px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .board[hidden] { display: none; }
+  .board .gh { margin-bottom: 6px; }
+  .bd-row { font-size: .8rem; font-weight: 700; color: var(--text-muted); margin: 6px 2px 4px; font-variant-numeric: tabular-nums; }
+  .bd-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .bd { min-height: 44px; border: 0; border-radius: 12px; background: #d6d1d5; color: #8f878d; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; transition: background .15s, box-shadow .15s; }
+  .bd.o.on { background: #ff8a1c; color: #fff; box-shadow: 0 0 12px 2px rgba(255, 138, 28, .75); }
+  .bd.b.on { background: #2ec4f2; color: #fff; box-shadow: 0 0 12px 2px rgba(46, 196, 242, .75); }
+  .bd-reset { display: block; width: 100%; margin-top: 10px; min-height: 44px; border: 2px solid var(--text-muted); background: var(--surface); color: var(--text-muted); font-weight: 700; font-size: .9rem; border-radius: 12px; }
+  .bd-reset.warn { border-color: var(--status-closed); color: var(--status-closed); }
+  .bd-prev { font-size: .78rem; color: var(--text-muted); margin: 6px 2px 0; }
   .rot { display: flex; gap: 8px; margin: -2px 0 10px; }
   .rot[hidden] { display: none; }
   .rot button { flex: 1; border: 2px solid var(--accent); background: var(--surface); color: var(--accent); font-weight: 700; font-size: .9rem; padding: 8px 6px; border-radius: 12px; }
@@ -188,6 +209,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
     <button class="btn-main" id="addPhotoBtn">＋ 写真を追加</button>
     <button class="btn-sub" id="addVisitBtn">今日行った<br>（写真なし）</button>
   </div>
+  <div class="board" id="board" hidden></div>
   <input type="file" id="fileInput" accept="image/*" multiple hidden>
   <div id="recList"><p class="rec-msg">読み込み中です…</p></div>
 </div>
@@ -410,7 +432,6 @@ input,select,textarea{font-size:max(16px,1em)!important}
   // 丸の位置は記録の grade 欄に「marks:{JSON}」として入れる（保存先のプログラムを変えずに済むように）
   // r＝写真の横÷縦、m＝[日付, 横の位置0〜1, 縦の位置0〜1] の並び
   var MARK_STORE = 'energy', MARK_PFX = 'marks:';
-  var MARK_COLORS = ['#ff3b6b', '#2f80ed', '#22a85a', '#f28c28', '#9b51e0', '#00aebf', '#d4a400', '#8d5a44', '#222222', '#ff6fd0'];
   function isMarkRec(p) { return p.store === MARK_STORE || (typeof p.grade === 'string' && p.grade.indexOf(MARK_PFX) === 0); }
   function readMarks(p) {
     try { var o = JSON.parse(String(p.grade || '').slice(MARK_PFX.length)); return { r: o.r || 1, m: o.m || [] }; }
@@ -421,19 +442,112 @@ input,select,textarea{font-size:max(16px,1em)!important}
     var set = {}; m.forEach(function (k) { set[k[0]] = 1; }); if (extra) set[extra] = 1;
     return Object.keys(set).sort();
   }
-  function markColor(dates, d) { return MARK_COLORS[Math.max(0, dates.indexOf(d)) % MARK_COLORS.length]; }
-  function gradeLabel(p) { return isMarkRec(p) ? '丸' + readMarks(p).m.length + '個' : (p.grade || ''); }
+  // 2026-12-16 丸の種類：m の4つ目に r＝赤○（一撃）、g＝緑○（2回以上）、x＝×（まだ登れていない）。4つ目がない古い丸は赤○
+  var MARK_TYPES = [{ t: 'r', sym: '○', name: '一撃', cls: 'lr' }, { t: 'g', sym: '○', name: '2回以上', cls: 'lg' }, { t: 'x', sym: '×', name: 'まだ', cls: 'lx' }];
+  var markType = 'r'; // 次にタップしたときに付ける種類
+  function typeOf(k) { return k[3] === 'g' || k[3] === 'x' ? k[3] : 'r'; }
+  function countMarks(m) {
+    var c = { r: 0, g: 0, x: 0 };
+    m.forEach(function (k) { c[typeOf(k)]++; });
+    return c;
+  }
+  function markSummary(c) {
+    var s = [];
+    if (c.r) s.push('一撃' + c.r); if (c.g) s.push('2回以上' + c.g); if (c.x) s.push('×' + c.x);
+    return s.join('・');
+  }
+  function gradeLabel(p) { return isMarkRec(p) ? (markSummary(countMarks(readMarks(p).m)) || '丸0個') : (p.grade || ''); }
   // 正方形に切った小さい画像の上に丸を置く
   function thumbDots(ph, p) {
-    var mk = readMarks(p), dates = markDates(mk.m), r = mk.r;
+    var mk = readMarks(p), r = mk.r;
     mk.m.forEach(function (k) {
       var x = k[1], y = k[2];
       if (r > 1) x = x * r - (r - 1) / 2; else if (r < 1) y = y / r - (1 / r - 1) / 2;
       if (x < 0 || x > 1 || y < 0 || y > 1) return;
       var d = document.createElement('span');
-      d.className = 'dot'; d.style.left = (x * 100) + '%'; d.style.top = (y * 100) + '%'; d.style.borderColor = markColor(dates, k[0]);
+      d.className = 'dot ' + typeOf(k); d.style.left = (x * 100) + '%'; d.style.top = (y * 100) + '%';
       ph.appendChild(d);
     });
+  }
+
+  // ---- エナジー中浦和 1階の課題ボタン（2026-12-16 追加） ----
+  // 1階は毎月ほぼ同じ形（オレンジ1〜15・水色1〜15）なので、写真ではなくボタンで記録する。
+  // 保存先のプログラムを変えずに済むよう、「行きたい」シートに店＝energy1f・期間の欄に状態のJSONを入れる
+  // s＝今の期間の始まり、o・b＝登れた番号（オレンジ・水色）、p＝前の期間のまとめ
+  var BOARD_STORE = 'energy1f', BOARD_N = 15;
+  var boardResetArm = false, boardChain = Promise.resolve();
+  function readBoard() {
+    var w = DB.wants.filter(function (x) { return x.store === BOARD_STORE; })[0];
+    var o = null;
+    try { o = w ? JSON.parse(w.period) : null; } catch (e) { o = null; }
+    o = o || {};
+    return { s: o.s || '', o: o.o || [], b: o.b || [], p: o.p || null };
+  }
+  function writeBoard(st) {
+    var period = JSON.stringify(st);
+    DB.wants = DB.wants.filter(function (x) { return x.store !== BOARD_STORE; });
+    DB.wants.push({ store: BOARD_STORE, period: period });
+    saveDbCache();
+    // 押した順に1つずつ送る（後から押したほうが確実に残るように）
+    boardChain = boardChain.then(function () {
+      return api(null, { a: 'want', store: BOARD_STORE, period: period }).catch(function () { toast('保存できませんでした。通信を確かめてください', 4000); });
+    });
+  }
+  function renderBoard() {
+    var el = $('board');
+    el.hidden = !cfg || !dbLoaded;
+    if (el.hidden) return;
+    var st = readBoard();
+    el.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'gh';
+    head.appendChild(textEl('span', '', 'エナジー中浦和 1階' + (st.s ? ' ' + formatMD(st.s) + '〜' : '')));
+    head.appendChild(textEl('small', '', 'オレンジ ' + st.o.length + '/' + BOARD_N + '・水色 ' + st.b.length + '/' + BOARD_N));
+    el.appendChild(head);
+    [{ key: 'o', name: 'オレンジ' }, { key: 'b', name: '水色' }].forEach(function (c) {
+      el.appendChild(textEl('div', 'bd-row', c.name));
+      var grid = document.createElement('div');
+      grid.className = 'bd-grid';
+      for (var n = 1; n <= BOARD_N; n++) (function (n) {
+        var on = st[c.key].indexOf(n) >= 0;
+        var b = textEl('button', 'bd ' + c.key + (on ? ' on' : ''), String(n));
+        b.setAttribute('aria-label', c.name + n + (on ? '（登れた。タップで外す）' : '（タップで登れたにする）'));
+        b.addEventListener('click', function () { toggleBoard(c.key, n); });
+        grid.appendChild(b);
+      })(n);
+      el.appendChild(grid);
+    });
+    var rs = textEl('button', 'bd-reset' + (boardResetArm ? ' warn' : ''), boardResetArm ? '本当に全部消して新しい期間にする' : '1階のルートが更新された（全部リセット）');
+    rs.addEventListener('click', function () {
+      if (!boardResetArm) { boardResetArm = true; renderBoard(); setTimeout(function () { if (boardResetArm) { boardResetArm = false; renderBoard(); } }, 5000); return; }
+      boardResetArm = false; resetBoard();
+    });
+    el.appendChild(rs);
+    if (st.p) el.appendChild(textEl('p', 'bd-prev', '前の期間' + (st.p.s ? '（' + formatMD(st.p.s) + '〜' + formatMD(st.p.e) + '）' : '（〜' + formatMD(st.p.e) + '）') + ' オレンジ ' + st.p.o + '・水色 ' + st.p.b));
+  }
+  function toggleBoard(key, n) {
+    var st = readBoard(), added = false;
+    var i = st[key].indexOf(n);
+    if (i >= 0) st[key].splice(i, 1);
+    else {
+      st[key].push(n); st[key].sort(function (a, b) { return a - b; });
+      // 登れた日は「行った日」にも入れる（その日にまだ記録がないとき）
+      var d = todayIso();
+      if (!visitDates(MARK_STORE, d).some(function (x) { return x === d; })) {
+        DB.visits.push({ date: d, store: MARK_STORE }); added = true;
+        api(null, { a: 'visit', date: d, store: MARK_STORE }).catch(function () {});
+      }
+    }
+    if (!st.s) st.s = todayIso();
+    writeBoard(st);
+    if (added) { renderMine(); renderRec(); } else renderBoard();
+  }
+  function resetBoard() {
+    var st = readBoard(), t = todayIso();
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var next = { s: t, o: [], b: [], p: (st.o.length || st.b.length || st.s) ? { s: st.s, e: st.s && isoOf(y) < st.s ? st.s : isoOf(y), o: st.o.length, b: st.b.length } : st.p };
+    writeBoard(next); renderBoard();
+    toast('1階をリセットしました（' + formatMD(t) + '〜）');
   }
 
   // その日がどのルートセット期間か（分かっているルートセット日のうち、その日以前で一番新しいもの）
@@ -483,6 +597,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
   function renderRec() {
     var list = document.getElementById('recList');
     document.getElementById('recActions').hidden = !cfg;
+    renderBoard();
     list.innerHTML = '';
     if (!cfg) {
       list.appendChild(textEl('p', 'rec-msg', '記録を使うには、Claudeが渡した「設定リンク」から一度開いてください（ホーム画面のアイコンも、設定リンクを開いてから追加し直す）。'));
@@ -522,11 +637,13 @@ input,select,textarea{font-size:max(16px,1em)!important}
         else label += formatMD(gr.period) + '〜';
       } else if (!REC_ONLY[gr.store]) label += '（期間不明）';
       var best = gr.items.reduce(function (m, p) { return gradeIdx(p.grade) > gradeIdx(m) ? p.grade : m; }, '');
-      var dotsN = gr.items.reduce(function (n, p) { return n + (isMarkRec(p) ? readMarks(p).m.length : 0); }, 0);
+      var allMarks = [];
+      gr.items.forEach(function (p) { if (isMarkRec(p)) allMarks = allMarks.concat(readMarks(p).m); });
+      var dotsS = markSummary(countMarks(allMarks));
       var head = document.createElement('div');
       head.className = 'gh';
       head.appendChild(textEl('span', '', label));
-      head.appendChild(textEl('small', '', gr.items.length ? '写真' + gr.items.length + '枚' + (best ? '・全部登れた ' + best : '') + (dotsN ? '・丸' + dotsN + '個' : '') : ''));
+      head.appendChild(textEl('small', '', gr.items.length ? '写真' + gr.items.length + '枚' + (best ? '・全部登れた ' + best : '') + (dotsS ? '・' + dotsS : '') : ''));
       box.appendChild(head);
       var vd = document.createElement('div');
       vd.className = 'gvisits';
@@ -645,7 +762,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
         ex.appendChild(all);
         bt.parentNode.insertBefore(ex, bt.nextSibling);
       }
-      $('sheetHint').textContent = markOn() ? '写真の、登れた課題のスタートホールドをタップして丸を付けます（もう一度タップで外す）。'
+      $('sheetHint').textContent = markOn() ? '下の3つから種類を選び、スタートホールドをタップして印を付けます（赤○＝一撃・緑○＝2回以上・×＝まだ。同じ種類でもう一度タップすると外れます）。'
         : addTotal > 1 ? '全部登れたいちばん上のグレードを1つ押します（なくても可）。次の写真は日付・店・グレードを引き継ぎます。'
         : '課題を全部登れたいちばん上のグレードを1つ押します（選ばなくても保存できます）。';
     } else if (sheet.mode === 'visit') {
@@ -660,11 +777,11 @@ input,select,textarea{font-size:max(16px,1em)!important}
       ok.addEventListener('click', saveEdit);
       bt.appendChild(del); bt.appendChild(ok);
       $('sheetHint').textContent = sheet.confirmDel ? 'もう一度押すと、この記録と写真を消します（写真はドライブのゴミ箱に30日残ります）。'
-        : markOn() ? '「丸の日付」の日に登れたスタートをタップして丸を足します。同じ日の丸はもう一度タップで外せます。' : '';
+        : markOn() ? '種類を選んでタップすると印を足します。×の課題が登れたら、緑○を選んで×をタップすると付け替わります（日付は「丸の日付」）。' : '';
     }
   }
   function openSheet(mode, title) {
-    sheet.mode = mode; sheet.confirmDel = false;
+    sheet.mode = mode; sheet.confirmDel = false; markType = 'r';
     $('toast').hidden = true;
     $('sheetTitle').textContent = title;
     $('gradeArea').hidden = mode === 'visit';
@@ -713,20 +830,23 @@ input,select,textarea{font-size:max(16px,1em)!important}
     box.innerHTML = ''; lg.innerHTML = '';
     lg.hidden = !on;
     if (!on) return;
-    var cur = curMarkDate(), dates = markDates(sheet.marks, cur);
+    var cur = curMarkDate();
     sheet.marks.forEach(function (k) {
       var d = document.createElement('span');
-      d.className = 'dot' + (k[0] === cur ? '' : ' old');
-      d.style.left = (k[1] * 100) + '%'; d.style.top = (k[2] * 100) + '%'; d.style.borderColor = markColor(dates, k[0]);
+      d.className = 'dot ' + typeOf(k) + (k[0] === cur ? '' : ' old');
+      d.style.left = (k[1] * 100) + '%'; d.style.top = (k[2] * 100) + '%';
       box.appendChild(d);
     });
-    dates.forEach(function (d) {
-      var n = sheet.marks.filter(function (k) { return k[0] === d; }).length;
-      var it = document.createElement('span');
-      if (d === cur) it.className = 'cur';
-      var i = document.createElement('i'); i.style.borderColor = markColor(dates, d);
-      it.appendChild(i); it.appendChild(document.createTextNode(formatMDW(d) + ' ' + n + '個'));
-      lg.appendChild(it);
+    // 付ける種類を選ぶボタン（数も出す）
+    var c = countMarks(sheet.marks);
+    MARK_TYPES.forEach(function (mt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = mt.cls + (markType === mt.t ? ' sel' : '');
+      b.appendChild(textEl('b', '', mt.sym));
+      b.appendChild(document.createTextNode(' ' + mt.name + ' ' + c[mt.t]));
+      b.addEventListener('click', function () { markType = mt.t; drawDots(); });
+      lg.appendChild(b);
     });
   }
   $('pvWrap').addEventListener('click', function (e) {
@@ -735,14 +855,20 @@ input,select,textarea{font-size:max(16px,1em)!important}
     if (!rc.width || !rc.height) return;
     var x = (e.clientX - rc.left) / rc.width, y = (e.clientY - rc.top) / rc.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
-    var cur = curMarkDate(), hit = -1, best = 20 * 20; // 指で押した所から20px以内の、同じ日の丸は外す
+    // 指で押した所から10px以内に丸があるとき：選んでいる種類と同じなら外す（その日の丸だけ）、違う種類なら付け替える
+    // （×だった課題が登れたら、緑○を選んで×をタップ → 今日の日付の緑○になる）
+    var cur = curMarkDate(), hit = -1, best = 10 * 10;
     sheet.marks.forEach(function (k, i) {
-      if (k[0] !== cur) return;
       var dx = (k[1] - x) * rc.width, dy = (k[2] - y) * rc.height, d2 = dx * dx + dy * dy;
       if (d2 < best) { best = d2; hit = i; }
     });
-    if (hit >= 0) sheet.marks.splice(hit, 1);
-    else sheet.marks.push([cur, Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000]);
+    if (hit >= 0) {
+      var k = sheet.marks[hit];
+      if (typeOf(k) !== markType) sheet.marks[hit] = [cur, k[1], k[2], markType];
+      else if (k[0] === cur) sheet.marks.splice(hit, 1);
+      else { toast('前の日の印です。消すときは同じ日付にしてから押します', 3000); return; }
+    }
+    else sheet.marks.push([cur, Math.round(x * 10000) / 10000, Math.round(y * 10000) / 10000, markType]);
     drawDots();
   });
   $('sheetDate').addEventListener('change', drawDots);
@@ -781,7 +907,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
       if (sheet.item !== item || $('sheetBg').hidden) return;
       sheet.image = r.image; sheet.thumb = r.thumb; sheet.rotated = true;
       // 丸も写真と一緒に回す（右回り：(x,y)→(1-y,x)、左回り：(x,y)→(y,1-x)）
-      sheet.marks = sheet.marks.map(function (k) { return dir > 0 ? [k[0], 1 - k[2], k[1]] : [k[0], k[2], 1 - k[1]]; });
+      sheet.marks = sheet.marks.map(function (k) { var n = dir > 0 ? [k[0], +(1 - k[2]).toFixed(4), k[1]] : [k[0], k[2], +(1 - k[1]).toFixed(4)]; if (k[3]) n.push(k[3]); return n; });
       sheet.ratio = 1 / sheet.ratio;
       drawDots();
       $('sheetImg').src = r.image;
@@ -895,7 +1021,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
   function saveAdd() {
     var date = $('sheetDate').value || todayIso();
     var isM = markOn();
-    var marks = sheet.marks.map(function (k) { return [date, k[1], k[2]]; }); // 足すときの丸は、全部この日のもの
+    var marks = sheet.marks.map(function (k) { return [date, k[1], k[2], typeOf(k)]; }); // 足すときの丸は、全部この日のもの
     var rec = { date: date, store: sheet.store, grade: isM ? writeMarks(sheet.ratio, marks) : sheet.grade, sent: true, period: isM ? '' : periodOf(sheet.store, date) };
     lsSet(LS_LAST, sheet.store);
     queueSave({ image: sheet.image, thumb: sheet.thumb }, rec);
