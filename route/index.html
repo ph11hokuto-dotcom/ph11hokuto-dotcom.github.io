@@ -159,6 +159,13 @@
   .bd { min-height: 44px; border: 0; border-radius: 12px; background: #d6d1d5; color: #8f878d; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; transition: background .15s, box-shadow .15s; }
   .bd.o.on { background: #ff8a1c; color: #fff; box-shadow: 0 0 12px 2px rgba(255, 138, 28, .75); }
   .bd.b.on { background: #2ec4f2; color: #fff; box-shadow: 0 0 12px 2px rgba(46, 196, 242, .75); }
+  .bd { position: relative; }
+  .bd-mk { position: absolute; right: 4px; top: 4px; width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 3.5px solid; font-size: 0; }
+  .bd.tr .bd-mk { border-color: #ff2d55; }
+  .bd.tg .bd-mk { border-color: #19b34a; }
+  .bd.tx { background: #ece7eb; color: #8f878d; box-shadow: inset 0 0 0 2px #2f6fff; }
+  .bd.tx .bd-mk { border: 0; background: transparent; width: auto; height: auto; top: 1px; font-size: 1.1rem; font-weight: 900; line-height: 1; color: #2f6fff; }
+  .board .legend { margin: 2px 0 4px; }
   .bd-reset { display: block; width: 100%; margin-top: 10px; min-height: 44px; border: 2px solid var(--text-muted); background: var(--surface); color: var(--text-muted); font-weight: 700; font-size: .9rem; border-radius: 12px; }
   .bd-reset.warn { border-color: var(--status-closed); color: var(--status-closed); }
   .bd-prev { font-size: .78rem; color: var(--text-muted); margin: 6px 2px 0; }
@@ -473,15 +480,27 @@ input,select,textarea{font-size:max(16px,1em)!important}
   // ---- エナジー中浦和 1階の課題ボタン（2026-12-16 追加） ----
   // 1階は毎月ほぼ同じ形（オレンジ1〜15・水色1〜15）なので、写真ではなくボタンで記録する。
   // 保存先のプログラムを変えずに済むよう、「行きたい」シートに店＝energy1f・期間の欄に状態のJSONを入れる
-  // s＝今の期間の始まり、o・b＝登れた番号（オレンジ・水色）、p＝前の期間のまとめ
+  // s＝今の期間の始まり、o・b＝番号ごとの印 {"3":"r"}（r＝一撃、g＝2回以上、x＝まだ。最初の版の [1,3] の形は一撃として読む）、p＝前の期間のまとめ
   var BOARD_STORE = 'energy1f', BOARD_N = 15;
-  var boardResetArm = false, boardChain = Promise.resolve();
+  var boardResetArm = false, boardChain = Promise.resolve(), boardType = 'r';
+  function toMap(v) {
+    var m = {};
+    if (Array.isArray(v)) v.forEach(function (n) { m[n] = 'r'; });
+    else if (v && typeof v === 'object') Object.keys(v).forEach(function (n) { if (/^[rgx]$/.test(v[n])) m[n] = v[n]; });
+    return m;
+  }
   function readBoard() {
     var w = DB.wants.filter(function (x) { return x.store === BOARD_STORE; })[0];
     var o = null;
     try { o = w ? JSON.parse(w.period) : null; } catch (e) { o = null; }
     o = o || {};
-    return { s: o.s || '', o: o.o || [], b: o.b || [], p: o.p || null };
+    return { s: o.s || '', o: toMap(o.o), b: toMap(o.b), p: o.p || null };
+  }
+  function boardCount(m) {
+    var c = { r: 0, g: 0, x: 0 };
+    Object.keys(m).forEach(function (n) { c[m[n]]++; });
+    c.ok = c.r + c.g;
+    return c;
   }
   function writeBoard(st) {
     var period = JSON.stringify(st);
@@ -497,22 +516,37 @@ input,select,textarea{font-size:max(16px,1em)!important}
     var el = $('board');
     el.hidden = !cfg || !dbLoaded;
     if (el.hidden) return;
-    var st = readBoard();
+    var st = readBoard(), co = boardCount(st.o), cb = boardCount(st.b);
     el.innerHTML = '';
     var head = document.createElement('div');
     head.className = 'gh';
     head.appendChild(textEl('span', '', 'エナジー中浦和 1階' + (st.s ? ' ' + formatMD(st.s) + '〜' : '')));
-    head.appendChild(textEl('small', '', 'オレンジ ' + st.o.length + '/' + BOARD_N + '・水色 ' + st.b.length + '/' + BOARD_N));
+    head.appendChild(textEl('small', '', '登れた オレンジ ' + co.ok + '/' + BOARD_N + '・水色 ' + cb.ok + '/' + BOARD_N));
     el.appendChild(head);
+    // 付ける種類を選ぶボタン（写真の印と同じ）
+    var all = { r: co.r + cb.r, g: co.g + cb.g, x: co.x + cb.x };
+    var tp = document.createElement('div');
+    tp.className = 'legend';
+    MARK_TYPES.forEach(function (mt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = mt.cls + (boardType === mt.t ? ' sel' : '');
+      b.appendChild(textEl('b', '', mt.sym));
+      b.appendChild(document.createTextNode(' ' + mt.name + ' ' + all[mt.t]));
+      b.addEventListener('click', function () { boardType = mt.t; renderBoard(); });
+      tp.appendChild(b);
+    });
+    el.appendChild(tp);
     [{ key: 'o', name: 'オレンジ' }, { key: 'b', name: '水色' }].forEach(function (c) {
       el.appendChild(textEl('div', 'bd-row', c.name));
       var grid = document.createElement('div');
       grid.className = 'bd-grid';
       for (var n = 1; n <= BOARD_N; n++) (function (n) {
-        var on = st[c.key].indexOf(n) >= 0;
-        var b = textEl('button', 'bd ' + c.key + (on ? ' on' : ''), String(n));
-        b.setAttribute('aria-label', c.name + n + (on ? '（登れた。タップで外す）' : '（タップで登れたにする）'));
-        b.addEventListener('click', function () { toggleBoard(c.key, n); });
+        var t = st[c.key][n] || '';
+        var b = textEl('button', 'bd ' + c.key + (t === 'r' || t === 'g' ? ' on' : '') + (t ? ' t' + t : ''), String(n));
+        if (t) b.appendChild(textEl('span', 'bd-mk', t === 'x' ? '×' : '○'));
+        b.setAttribute('aria-label', c.name + n + (t === 'r' ? '（一撃）' : t === 'g' ? '（2回以上）' : t === 'x' ? '（まだ）' : ''));
+        b.addEventListener('click', function () { tapBoard(c.key, n); });
         grid.appendChild(b);
       })(n);
       el.appendChild(grid);
@@ -523,15 +557,15 @@ input,select,textarea{font-size:max(16px,1em)!important}
       boardResetArm = false; resetBoard();
     });
     el.appendChild(rs);
-    if (st.p) el.appendChild(textEl('p', 'bd-prev', '前の期間' + (st.p.s ? '（' + formatMD(st.p.s) + '〜' + formatMD(st.p.e) + '）' : '（〜' + formatMD(st.p.e) + '）') + ' オレンジ ' + st.p.o + '・水色 ' + st.p.b));
+    if (st.p) el.appendChild(textEl('p', 'bd-prev', '前の期間' + (st.p.s ? '（' + formatMD(st.p.s) + '〜' + formatMD(st.p.e) + '）' : '（〜' + formatMD(st.p.e) + '）') + ' 登れた オレンジ ' + st.p.o + '・水色 ' + st.p.b));
   }
-  function toggleBoard(key, n) {
+  // 選んでいる種類と同じ印の番号を押すと外す。違う印（または印なし）なら、選んでいる種類にする
+  function tapBoard(key, n) {
     var st = readBoard(), added = false;
-    var i = st[key].indexOf(n);
-    if (i >= 0) st[key].splice(i, 1);
+    if (st[key][n] === boardType) delete st[key][n];
     else {
-      st[key].push(n); st[key].sort(function (a, b) { return a - b; });
-      // 登れた日は「行った日」にも入れる（その日にまだ記録がないとき）
+      st[key][n] = boardType;
+      // 押した日は「行った日」にも入れる（その日にまだ記録がないとき）
       var d = todayIso();
       if (!visitDates(MARK_STORE, d).some(function (x) { return x === d; })) {
         DB.visits.push({ date: d, store: MARK_STORE }); added = true;
@@ -543,9 +577,10 @@ input,select,textarea{font-size:max(16px,1em)!important}
     if (added) { renderMine(); renderRec(); } else renderBoard();
   }
   function resetBoard() {
-    var st = readBoard(), t = todayIso();
+    var st = readBoard(), t = todayIso(), co = boardCount(st.o), cb = boardCount(st.b);
     var y = new Date(); y.setDate(y.getDate() - 1);
-    var next = { s: t, o: [], b: [], p: (st.o.length || st.b.length || st.s) ? { s: st.s, e: st.s && isoOf(y) < st.s ? st.s : isoOf(y), o: st.o.length, b: st.b.length } : st.p };
+    var used = Object.keys(st.o).length || Object.keys(st.b).length || st.s;
+    var next = { s: t, o: {}, b: {}, p: used ? { s: st.s, e: st.s && isoOf(y) < st.s ? st.s : isoOf(y), o: co.ok, b: cb.ok } : st.p };
     writeBoard(next); renderBoard();
     toast('1階をリセットしました（' + formatMD(t) + '〜）');
   }
