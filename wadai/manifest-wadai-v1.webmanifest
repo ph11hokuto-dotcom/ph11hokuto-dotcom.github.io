@@ -1,0 +1,1 @@
+{"name": "話題のお店帳", "short_name": "お店帳", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffffff", "icons": [{"src": "icon-wadai-v1-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-wadai-v1-512.png", "sizes": "512x512", "type": "image/png"}]}
