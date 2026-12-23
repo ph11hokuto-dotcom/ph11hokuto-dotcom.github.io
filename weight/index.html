@@ -120,7 +120,8 @@ button:focus-visible { outline: 2px solid var(--poko); outline-offset: 2px; }
 td .hs { margin-left: 4px; font-size: .95rem; }
 td .hs i { font-style: normal; font-size: .72rem; vertical-align: super; }
 dialog#stamp { margin: auto; width: calc(100% - 32px); max-width: 420px; border-radius: 16px; overflow: hidden; }
-.st-body { padding: 4px 16px 16px; }
+.st-body { padding: 4px 16px 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; } /* v12: 種類が増えたので、入りきらないときはここだけ動く */
+#stamp .cele, #stamp .hist-head { flex: none; }
 .st-sec h3 { font-size: .8rem; color: var(--muted); margin: 10px 0 6px; font-weight: 700; }
 .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
 .st-grid button { border: 1px solid var(--line); background: var(--bg); padding: 6px 2px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--fg); }
@@ -233,7 +234,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
 <div class="wrap">
   <header>
-    <h1>ふたりの体重記録<span class="ver">v11</span></h1>
+    <h1>ふたりの体重記録<span class="ver">v12</span></h1>
     <div class="head-btns">
       <button type="button" class="btn-hist" id="open-avg">平均</button>
       <button type="button" class="btn-hist" id="open-hist">履歴</button>
@@ -467,12 +468,13 @@ input,select,textarea{font-size:max(16px,1em)!important}
   const colorOf = (k) => PEOPLE.find((p) => p.key === k).color;
   const other = (k) => (k === "orishi" ? "pokoshi" : "orishi");
 
-  // スタンプ（名前はスプレッドシートの「スタンプ」シートにそのまま残る。Apps Script の MOODS・REACTS と同じにする）
-  const MOODS = [{ k: "いい感じ", e: "😆" }, { k: "うれしい", e: "😊" }, { k: "ふつう", e: "😐" }, { k: "残念", e: "😢" }, { k: "やばい", e: "😱" }];
-  const REACTS = [{ k: "ナイス", e: "👏" }, { k: "がんばれ", e: "💪" }, { k: "おめでとう", e: "🎉" }, { k: "どんまい", e: "🥺" }, { k: "いいね", e: "❤️" }, { k: "わらう", e: "😂" }];
+  // スタンプ（名前はスプレッドシートの「スタンプ」シートにそのまま残る。v12: Code_v4 からは名前を選ばず保存できるので、増やすときはここだけ直す。add: 1 は保存先が Code_v4 のときだけ出す）
+  const MOODS = [{ k: "いい感じ", e: "😆" }, { k: "うれしい", e: "😊" }, { k: "ふつう", e: "😐" }, { k: "残念", e: "😢" }, { k: "やばい", e: "😱" }, { k: "最高", e: "🥳", add: 1 }, { k: "ほっとした", e: "😌", add: 1 }, { k: "やる気", e: "🔥", add: 1 }, { k: "運動した", e: "🏃", add: 1 }, { k: "食べすぎ", e: "🍚", add: 1 }, { k: "飲みすぎ", e: "🍺", add: 1 }, { k: "ねむい", e: "😴", add: 1 }, { k: "つかれた", e: "😩", add: 1 }, { k: "ショック", e: "😭", add: 1 }, { k: "くやしい", e: "😤", add: 1 }];
+  const REACTS = [{ k: "ナイス", e: "👏" }, { k: "がんばれ", e: "💪" }, { k: "おめでとう", e: "🎉" }, { k: "どんまい", e: "🥺" }, { k: "いいね", e: "❤️" }, { k: "わらう", e: "😂" }, { k: "すごい", e: "✨", add: 1 }, { k: "さすが", e: "😎", add: 1 }, { k: "えらい", e: "💮", add: 1 }, { k: "おつかれ", e: "🍵", add: 1 }, { k: "だいすき", e: "🥰", add: 1 }, { k: "ぎゅー", e: "🤗", add: 1 }, { k: "いっしょに", e: "🤝", add: 1 }, { k: "乾杯", e: "🥂", add: 1 }, { k: "みたよ", e: "👀", add: 1 }];
   const emo = (list, k) => { const x = list.find((m) => m.k === k); return x ? x.e : ""; };
   const stamps = new Map(); // "日付|人" -> {mood, react}
   let stampOk = false; // 保存先がスタンプに対応しているか（Apps Script を更新済みか）
+  let stampAny = false; // 保存先が Code_v4 以降（どの名前のスタンプも保存できる）か
   const sk = (d, k) => d + "|" + k;
   const stampOf = (d, k) => stamps.get(sk(d, k)) || {};
 
@@ -692,11 +694,12 @@ input,select,textarea{font-size:max(16px,1em)!important}
     renderStampGrids();
     $("st-msg").textContent = !ready ? "記録につながってから押せます。" : stampOk ? "" : "スタンプを保存するには、保存先（Apps Script）の更新が必要です。ぽこしに伝えてください。";
     if (!$("stamp").open) $("stamp").showModal();
+    document.querySelector("#stamp .st-body").scrollTop = 0;
   }
   function renderStampGrids() {
     const st = stampOf(stDate, stWho), off = !ready || !stampOk || busy ? " disabled" : "";
     const sec = (field, list, title, cur) => '<div class="st-sec"><h3>' + title + '</h3><div class="st-grid">'
-      + list.map((m) => '<button type="button" data-field="' + field + '" data-val="' + m.k + '" aria-pressed="' + (cur === m.k) + '"' + off + '><span class="e" aria-hidden="true">' + m.e + '</span><span class="t">' + m.k + "</span></button>").join("")
+      + list.filter((m) => stampAny || !m.add).map((m) => '<button type="button" data-field="' + field + '" data-val="' + m.k + '" aria-pressed="' + (cur === m.k) + '"' + off + '><span class="e" aria-hidden="true">' + m.e + '</span><span class="t">' + m.k + "</span></button>").join("")
       + "</div></div>";
     const a = sec("mood", MOODS, nameOf(stWho) + "の気分", st.mood);
     const b = sec("react", REACTS, nameOf(other(stWho)) + "から反応を送る", st.react);
@@ -1117,7 +1120,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
     const list = Array.isArray(data) ? data : data.rows;
     if (data && Array.isArray(data.goalList)) { goalListOk = true; setGoalList(data.goalList); store("goalList", JSON.stringify(data.goalList)); }
     else if (data && data.goals) { goalListOk = false; goalList = fromOldGoals(data.goals); } // 保存先がまだ v2 のとき
-    if (data && Array.isArray(data.stamps)) { stampOk = true; setStamps(data.stamps); store("stamps", JSON.stringify(data.stamps)); }
+    if (data && Array.isArray(data.stamps)) { stampOk = true; stampAny = data.stampAny === true; setStamps(data.stamps); store("stamps", JSON.stringify(data.stamps)); }
     rows.clear();
     list.forEach((r) => {
       if (r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && (num(r.orishi) != null || num(r.pokoshi) != null)) rows.set(r.date, r);
