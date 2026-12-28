@@ -43,6 +43,9 @@ button{cursor:pointer}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+#gchips{flex-basis:100%}
+#gchips .chip.on{background:var(--shu);border-color:var(--shu)}
+.b.s{background:var(--wood);color:#6b4a12}
 .chip.on{background:var(--ai);border-color:var(--ai);color:#fff}
 .q{flex:1 1 200px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .sel{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -102,15 +105,16 @@ footer{padding:0 max(5vw,16px) calc(env(safe-area-inset-bottom) + 40px);color:va
 <body>
 <header class="top"><div class="wrap">
 <div class="th"><h1>ノボロック帰りの日本酒</h1><button class="gear" id="setBtn" type="button">設定</button></div>
-<p>赤羽・浅草・池袋・大宮・新宿・高田馬場で、ひとりで入りやすく、手ごろで、日本酒の種類が多い店の帳面です。</p>
+<p>赤羽・浅草・池袋・大宮・新宿・高田馬場で、ひとりで入りやすく手ごろな店の帳面です。日本酒の種類が多い店と、安く飲めるセンベロの店を入れています。</p>
 <div class="sync" id="sync"></div>
 <div class="board" id="board"></div>
 </div></header>
 <div class="bar"><div class="wrap">
-<div class="chips" id="chips"></div>
+<div class="chips" id="gchips" role="group" aria-label="店の種類"></div>
+<div class="chips" id="chips" role="group" aria-label="街"></div>
 <input class="q" id="q" type="search" placeholder="店名・住所・メモで探す" aria-label="検索">
 <select class="sel" id="flt" aria-label="絞り込み">
-<option value="all">すべての店</option><option value="main">本命だけ</option><option value="went">行った店</option><option value="yet">まだ行っていない店</option><option value="open">今日が定休日でない店</option>
+<option value="all">すべての店</option><option value="main">本命だけ</option><option value="went">行った店</option><option value="yet">まだ行っていない店</option><option value="open">今日が定休日でない店</option><option value="quiet">静かな店</option><option value="cheap">とても安い店</option>
 </select>
 <button class="add" id="addBtn" type="button">＋ 店を追加</button>
 </div></div>
@@ -119,8 +123,8 @@ footer{padding:0 max(5vw,16px) calc(env(safe-area-inset-bottom) + 40px);color:va
 <div class="grid" id="grid"></div>
 </div></main>
 <footer><div class="wrap">
-<span class="ver">v1</span>
-営業時間・ラストオーダー（LO）は、ぐるなび・ホットペッパー・Retty・食べログ・ヒトサラ・Time Out などの掲載情報です。店の公式サイトで確かめられた店はありません。行く前に電話かGoogleマップで確認してください。「静かさ」などの目安は、掲載情報と紹介記事から付けたものです。
+<span class="ver">v2</span>
+営業時間・ラストオーダー（LO）は、ぐるなび・ホットペッパー・Retty・食べログ・ヒトサラ・Time Out などの掲載情報です。店の公式サイトで確かめられた店はありません。行く前に電話かGoogleマップで確認してください。「静かさ」などの目安は、掲載情報・紹介記事・口コミから付けたものです。センベロの店は2026年12月28日(月)に食べログで調べました。値段の「とても安い」は1,000〜1,500円くらいで2杯とつまみ、「安い」は2,000円くらいが目安です。
 </div></footer>
 
 <div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
@@ -130,6 +134,8 @@ footer{padding:0 max(5vw,16px) calc(env(safe-area-inset-bottom) + 40px);color:va
 {
 const AREAS=["赤羽","浅草","池袋","大宮","新宿","高田馬場"];
 const SC={kind:["ふつう","多い","とても多い"],price:["ふつう","安い","とても安い"],calm:["にぎやか","ふつう","静か"]};
+const GENRES=["日本酒","センベロ"];
+const gen=s=>s.genre||"日本酒";
 const SL={kind:"種類",price:"値段",calm:"静かさ"};
 const WD="日月火水木金土";
 const K={data:"nbs-data",q:"nbs-queue",cfg:"nbs-cfg",sync:"nbs-synced"};
@@ -147,7 +153,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-let D=ld(K.data,null),Q=ld(K.q,[]),CFG=ld(K.cfg,null),area="all",q="",flt="all",busy=false,lastErr="";
+let D=ld(K.data,null),Q=ld(K.q,[]),CFG=ld(K.cfg,null),area="all",q="",flt="all",genre="all",busy=false,lastErr="";
 {const m=location.hash.match(/c=([^.&]+)\.([^&]+)/);if(m){CFG={id:m[1],k:m[2]};sv(K.cfg,CFG);history.replaceState(null,"",location.pathname)}}
 
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
@@ -165,18 +171,19 @@ function syncLine(){
   const t=ld(K.sync,"");e.textContent=Q.length?`未送信 ${Q.length}件`:(t?`スプレッドシートと同期済み（${t}）`:"")}
 function renderBoard(){
   $("#board").innerHTML=AREAS.map(a=>{
-    const list=shops().filter(s=>s.area===a);const m=list.find(s=>s.main)||list[0];
+    const list=shops().filter(s=>s.area===a&&(genre==="all"||gen(s)===genre));const m=list.find(s=>s.main)||list[0];
     return `<button class="tag${area===a?" on":""}" type="button" data-a="${esc(a)}"><span class="ar">${esc(a)}</span><span class="nm">${m?esc(m.name.replace(/（[^）]*）/g,"")):"まだ店がありません"}</span>${m&&closedToday(m)?`<span class="off">今日(${W})は定休日かも</span>`:""}<span class="hr">${list.length}店</span></button>`}).join("");
+  $("#gchips").innerHTML=["all",...GENRES].map(g=>`<button class="chip${genre===g?" on":""}" type="button" data-g="${g}" aria-pressed="${genre===g}">${g==="all"?"両方":g}</button>`).join("");
   $("#chips").innerHTML=["all",...areaList()].map(a=>`<button class="chip${area===a?" on":""}" type="button" data-a="${esc(a)}">${a==="all"?"すべて":esc(a)}</button>`).join("");
 }
 function card(s){
   const v=visitsOf(s.id);
   const src=(s.src||[]).filter(x=>/^https:\/\//.test(x.url||""));
   return `<article class="card${s.main?" main":""}">
-<div class="hd"><span class="b">${esc(s.area)}</span>${s.main?`<span class="b m">本命</span>`:`<span class="b">次点</span>`}${v.length?`<span class="b v">行った ${v.length}回</span>`:""}${closedToday(s)?`<span class="b x">今日(${W})は定休日かも</span>`:""}</div>
+<div class="hd"><span class="b">${esc(s.area)}</span><span class="b s">${esc(gen(s))}</span>${s.main?`<span class="b m">本命</span>`:`<span class="b">次点</span>`}${v.length?`<span class="b v">行った ${v.length}回</span>`:""}${closedToday(s)?`<span class="b x">今日(${W})は定休日かも</span>`:""}</div>
 <h3>${esc(s.name)}</h3>${s.kana?`<div class="kana">${esc(s.kana)}</div>`:""}
 ${s.why?`<p class="why">${esc(s.why)}</p>`:""}
-<div class="meters">${meter("kind",s.kind)}${meter("price",s.price)}${meter("calm",s.calm)}</div>
+<div class="meters">${s.kind?meter("kind",s.kind):""}${meter("price",s.price)}${meter("calm",s.calm)}</div>
 <dl><dt>住所</dt><dd>${esc(s.addr||"—")}</dd><dt>営業時間</dt><dd>${nw(s.hours||"—")}</dd><dt>LO</dt><dd>${nw(s.lo||"—")}</dd><dt>定休日</dt><dd>${esc(s.off||"—")}</dd></dl>
 ${s.warn?`<p class="warn">${esc(s.warn)}</p>`:""}
 <div class="links"><a href="${esc(gm(s))}" target="_blank" rel="noopener">Googleマップで開く</a>${src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label||host(x.url))}</a>`).join("")}</div>
@@ -187,8 +194,8 @@ function render(){
   renderBoard();syncLine();
   if(!D){$("#grid").innerHTML="";return}
   const k=q.trim().toLowerCase();
-  const list=sorted().filter(s=>{const vs=visitsOf(s.id);return (area==="all"||s.area===area)
-    &&(flt==="all"||(flt==="main"&&s.main)||(flt==="went"&&vs.length)||(flt==="yet"&&!vs.length)||(flt==="open"&&!closedToday(s)))
+  const list=sorted().filter(s=>{const vs=visitsOf(s.id);return (area==="all"||s.area===area)&&(genre==="all"||gen(s)===genre)
+    &&(flt==="all"||(flt==="main"&&s.main)||(flt==="went"&&vs.length)||(flt==="yet"&&!vs.length)||(flt==="open"&&!closedToday(s))||(flt==="quiet"&&s.calm==="静か")||(flt==="cheap"&&s.price==="とても安い"))
     &&(!k||[s.name,s.kana,s.addr,s.why,s.warn,...vs.map(v=>v.memo)].join(" ").toLowerCase().includes(k))});
   $("#grid").innerHTML=list.length?list.map(card).join(""):`<div class="empty">${shops().length?"条件に合う店がありません。絞り込みをゆるめてください。":"まだ店がありません。「＋ 店を追加」から入れてください。"}</div>`;
   $("#status").textContent=`${list.length}店を表示（全${shops().length}店）・今日は${jd(today)}`;
@@ -229,15 +236,16 @@ function openDlg(html){$("#dlg").innerHTML=html;$("#ov").classList.add("on");con
 function closeDlg(){$("#ov").classList.remove("on");$("#dlg").innerHTML=""}
 const opt=(arr,v)=>arr.map(a=>`<option${a===v?" selected":""}>${esc(a)}</option>`).join("");
 function editForm(s){
-  const isNew=!s;s=s||{area:area==="all"?"赤羽":area,kind:"多い",price:"安い",calm:"ふつう",src:[]};
+  const isNew=!s;s=s||{area:area==="all"?"赤羽":area,genre:genre==="all"?"日本酒":genre,kind:genre==="センベロ"?"":"多い",price:"安い",calm:"ふつう",src:[]};
   openDlg(`<h2>${isNew?"店を追加":"店を直す"}</h2>
 <form id="f">
 <div class="row"><label class="fld">街<input name="area" list="al" required value="${esc(s.area)}"></label><label class="fld">本命にする<select name="main"><option value="0">次点</option><option value="1"${s.main?" selected":""}>本命</option></select></label></div>
 <datalist id="al">${areaList().map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
+<label class="fld">日本酒かセンベロか<select name="genre">${opt(GENRES,gen(s))}</select></label>
 <label class="fld">店名<input name="name" required value="${esc(s.name)}"></label>
 <label class="fld">よみがな（並べ替えに使います）<input name="kana" value="${esc(s.kana)}"></label>
 <label class="fld">おすすめの理由<textarea name="why" rows="3">${esc(s.why)}</textarea></label>
-<div class="row"><label class="fld">種類<select name="kind">${opt(SC.kind,s.kind)}</select></label><label class="fld">値段<select name="price">${opt(SC.price,s.price)}</select></label><label class="fld">静かさ<select name="calm">${opt(SC.calm,s.calm)}</select></label></div>
+<div class="row"><label class="fld">日本酒の種類<select name="kind"><option value="">—</option>${opt(SC.kind,s.kind)}</select></label><label class="fld">値段<select name="price">${opt(SC.price,s.price)}</select></label><label class="fld">静かさ<select name="calm">${opt(SC.calm,s.calm)}</select></label></div>
 <label class="fld">住所<input name="addr" value="${esc(s.addr)}"></label>
 <div class="row"><label class="fld">営業時間<input name="hours" value="${esc(s.hours)}"></label><label class="fld">LO<input name="lo" value="${esc(s.lo)}"></label></div>
 <label class="fld">定休日（例: 日曜・祝日）<input name="off" value="${esc(s.off)}"></label>
@@ -247,7 +255,7 @@ function editForm(s){
 </form>`);
   $("#f").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
     const old=s.src||[];const src=d.src.split(/\s+/).filter(u=>/^https:\/\//.test(u)).map(u=>({url:u,label:(old.find(x=>x.url===u)||{}).label||host(u)}));
-    change({a:"shop",s:{id:s.id||uid("s"),area:d.area.trim(),main:d.main==="1",name:d.name.trim(),kana:d.kana.trim(),genre:s.genre||"日本酒",why:d.why.trim(),kind:d.kind,price:d.price,calm:d.calm,addr:d.addr.trim(),hours:d.hours.trim(),lo:d.lo.trim(),off:d.off.trim(),warn:d.warn.trim(),src}},isNew?"追加しました":"直しました")})}
+    change({a:"shop",s:{id:s.id||uid("s"),area:d.area.trim(),main:d.main==="1",name:d.name.trim(),kana:d.kana.trim(),genre:d.genre,why:d.why.trim(),kind:d.kind,price:d.price,calm:d.calm,addr:d.addr.trim(),hours:d.hours.trim(),lo:d.lo.trim(),off:d.off.trim(),warn:d.warn.trim(),src}},isNew?"追加しました":"直しました")})}
 function visitForm(s){
   openDlg(`<h2>${esc(s.name)} に行った</h2><form id="f">
 <div class="row"><label class="fld">行った日<input type="date" name="date" required value="${today}"></label><label class="fld">評価<select name="rate"><option value="0">なし</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label></div>
@@ -270,6 +278,7 @@ function setForm(){
 }
 
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.g){genre=t.dataset.g;render();return}
   if(t.dataset.a){area=(area===t.dataset.a&&t.classList.contains("tag"))?"all":t.dataset.a;render();return}
   if("close" in t.dataset){closeDlg();return}
   const f=id=>shops().find(s=>s.id===id);
