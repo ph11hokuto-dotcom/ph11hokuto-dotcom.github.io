@@ -218,6 +218,7 @@
   .cal-c[data-store="takadanobaba"] { background: #a8d0ff; }
   .cal-c[data-store="shinjuku"] { background: #cdb8ff; }
   .cal-c[data-store="energy"] { background: #9fe0dc; }
+  .cal-c[data-store="walrus"] { background: #dccbb5; }
   .cal-list { background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
   .cal-row { padding: 10px 14px; }
   .cal-row + .cal-row { border-top: 1px solid #f3dfe7; }
@@ -303,7 +304,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
   };
   var STORE_ORDER = ['omiya', 'ikebukuro', 'asakusa', 'takadanobaba', 'shinjuku'];
   // 記録だけする店（ルートセットの画面には出さない）
-  var REC_ONLY = { energy: { name: 'エナジー中浦和', short: 'エナジー' } };
+  var REC_ONLY = { energy: { name: 'エナジー中浦和', short: 'エナジー' }, walrus: { name: 'ウォルラス', short: 'ウォルラス' } };
   var REC_STORES = STORE_ORDER.concat(Object.keys(REC_ONLY));
   // 上の「全店共通」の欄と同じ値。これと違う店だけ、カードに表示する
   var STD = { weekday: '10:00〜23:00', weekend: '10:00〜21:00', firstDayNote: '17:00〜 close', lastDayNote: '18:30〜 open' };
@@ -1167,7 +1168,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
   }
 
   // ---- カレンダー（2026-12-30 追加）。記録（写真・行った日・丸の日付）から行った日を集めて見せるだけ ----
-  var CAL_SHORT = { omiya: '大宮', ikebukuro: '池袋', asakusa: '浅草', takadanobaba: '馬場', shinjuku: '新宿', energy: '中浦和' };
+  var CAL_SHORT = { omiya: '大宮', ikebukuro: '池袋', asakusa: '浅草', takadanobaba: '馬場', shinjuku: '新宿', energy: '中浦和', walrus: '久喜' };
   var calYm = '', calSel = '';
   // { '2026-12-27': { omiya: 1, … } }
   function allVisits() {
