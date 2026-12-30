@@ -192,6 +192,44 @@
   .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; background: #3a2b3f; color: #fff;
     font-size: .88rem; font-weight: 700; padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow); white-space: nowrap; }
   .toast[hidden] { display: none; }
+  /* ===== カレンダー（2026-12-30 追加） ===== */
+  .tabs button { white-space: nowrap; }
+  .cal { background: var(--surface); border-radius: 18px; padding: 10px 8px 12px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .cal-nav b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .cal-nav button { width: 48px; height: 44px; border: 0; border-radius: 12px; background: var(--bg-b); color: var(--accent); font-weight: 800; font-size: 1.1rem; }
+  .cal-nav button:disabled { opacity: .35; }
+  .cal-sum { font-size: .85rem; color: var(--text-muted); line-height: 1.6; margin: 0 4px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  .cal-sum b { color: var(--text); font-size: 1rem; }
+  .cal-sum span { white-space: nowrap; }
+  .cal-cnt { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .cal-w { text-align: center; font-size: .75rem; font-weight: 700; color: var(--text-muted); padding: 2px 0; }
+  .cal-d { min-height: 54px; border: 0; border-radius: 9px; background: #fff; padding: 3px 1px; display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-variant-numeric: tabular-nums; color: var(--text); }
+  .cal-d.none { background: transparent; }
+  .cal-d i { font-style: normal; font-size: .78rem; font-weight: 600; line-height: 1.3; text-align: center; color: var(--text-muted); }
+  .cal-d.went i { color: var(--text); font-weight: 800; }
+  .cal-d.today { outline: 2px solid var(--accent); }
+  .cal-w.sun, .cal-d.sun i { color: #d9405c; } .cal-w.sat, .cal-d.sat i { color: #3873c9; }
+  .cal-c { display: block; border-radius: 6px; font-size: 11px; font-weight: 800; line-height: 17px; text-align: center; white-space: nowrap; color: #3a2b3f; }
+  .cal-c[data-store="omiya"] { background: #a9e3b8; }
+  .cal-c[data-store="ikebukuro"] { background: #ffb3c8; }
+  .cal-c[data-store="asakusa"] { background: #ffd083; }
+  .cal-c[data-store="takadanobaba"] { background: #a8d0ff; }
+  .cal-c[data-store="shinjuku"] { background: #cdb8ff; }
+  .cal-c[data-store="energy"] { background: #9fe0dc; }
+  .cal-list { background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+  .cal-row { padding: 10px 14px; }
+  .cal-row + .cal-row { border-top: 1px solid #f3dfe7; }
+  .cal-row.sel { background: #ffe9f1; }
+  .cal-rh { display: flex; align-items: baseline; gap: 8px; }
+  .cal-st { display: flex; flex-direction: column; gap: 5px; }
+  .cal-st > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+  .cal-rh b { flex: none; width: 5.2em; font-variant-numeric: tabular-nums; }
+  .cal-rh .cal-c { font-size: .8rem; line-height: 1.6; padding: 1px 10px; border-radius: 999px; }
+  .cal-rh small { font-size: .8rem; color: var(--text-muted); font-weight: 600; }
+  .cal-ph { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cal-ph .ph { width: 64px; height: 64px; }
 /* 2026-12-10 入力欄は16px以上（iPhoneの自動拡大を防ぐ） */
 input,select,textarea{font-size:max(16px,1em)!important}
 </style>
@@ -221,9 +259,16 @@ input,select,textarea{font-size:max(16px,1em)!important}
   <div id="recList"><p class="rec-msg">読み込み中です…</p></div>
 </div>
 
+<!-- カレンダーの画面（行った日を月ごとに見る） -->
+<div class="wrap view" id="calView" hidden style="margin-top:0">
+  <p class="rec-title">カレンダー</p>
+  <div id="calBody"></div>
+</div>
+
 <div class="tabs">
   <button class="on" data-view="routeView">ルートセット</button>
   <button data-view="recView">記録</button>
+  <button data-view="calView">カレンダー</button>
 </div>
 
 <!-- 追加・編集の画面 -->
@@ -633,6 +678,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
     var list = document.getElementById('recList');
     document.getElementById('recActions').hidden = !cfg;
     renderBoard();
+    renderCal();
     list.innerHTML = '';
     if (!cfg) {
       list.appendChild(textEl('p', 'rec-msg', '記録を使うには、Claudeが渡した「設定リンク」から一度開いてください（ホーム画面のアイコンも、設定リンクを開いてから追加し直す）。'));
@@ -1120,6 +1166,159 @@ input,select,textarea{font-size:max(16px,1em)!important}
     }).catch(function () { toast('消せませんでした。通信を確かめてください', 4000); });
   }
 
+  // ---- カレンダー（2026-12-30 追加）。記録（写真・行った日・丸の日付）から行った日を集めて見せるだけ ----
+  var CAL_SHORT = { omiya: '大宮', ikebukuro: '池袋', asakusa: '浅草', takadanobaba: '馬場', shinjuku: '新宿', energy: '中浦和' };
+  var calYm = '', calSel = '';
+  // { '2026-12-27': { omiya: 1, … } }
+  function allVisits() {
+    var m = {};
+    function put(d, s) { if (/^\d{4}-\d{2}-\d{2}$/.test(d)) (m[d] = m[d] || {})[s] = 1; }
+    DB.problems.forEach(function (p) {
+      put(p.date, p.store);
+      if (isMarkRec(p)) readMarks(p).m.forEach(function (k) { put(k[0], p.store); });
+    });
+    DB.visits.forEach(function (v) { put(v.date, v.store); });
+    return m;
+  }
+  function shiftYm(ym, n) {
+    var p = ym.split('-');
+    return isoOf(new Date(+p[0], +p[1] - 1 + n, 1)).slice(0, 7);
+  }
+  function calChip(store, full) {
+    var c = textEl('span', 'cal-c', full ? storeName(store) : (CAL_SHORT[store] || storeName(store)));
+    c.dataset.store = store;
+    return c;
+  }
+  function renderCal() {
+    var box = $('calBody');
+    box.innerHTML = '';
+    if (!cfg) { box.appendChild(textEl('p', 'rec-msg', '行った日を見るには、Claudeが渡した「設定リンク」から一度開いてください。')); return; }
+    if (!dbLoaded) { box.appendChild(textEl('p', 'rec-msg', '読み込み中です…')); return; }
+    var today = todayIso(), all = allVisits(), days = Object.keys(all).sort();
+    if (!calYm) calYm = today.slice(0, 7);
+    var last = days.length && days[days.length - 1] > today ? days[days.length - 1].slice(0, 7) : today.slice(0, 7);
+    var first = days.length && days[0] < today ? days[0].slice(0, 7) : today.slice(0, 7);
+    var y = +calYm.slice(0, 4), mo = +calYm.slice(5);
+    var inMonth = days.filter(function (d) { return d.slice(0, 7) === calYm; });
+    var cal = document.createElement('div');
+    cal.className = 'cal';
+
+    var nav = document.createElement('div');
+    nav.className = 'cal-nav';
+    [-1, 0, 1].forEach(function (n) {
+      if (!n) { nav.appendChild(textEl('b', '', y + '年' + mo + '月')); return; }
+      var b = textEl('button', '', n < 0 ? '◀' : '▶');
+      b.setAttribute('aria-label', n < 0 ? '前の月' : '次の月');
+      b.disabled = n < 0 ? calYm <= first : calYm >= last;
+      b.addEventListener('click', function () { calYm = shiftYm(calYm, n); calSel = ''; renderCal(); });
+      nav.appendChild(b);
+    });
+    cal.appendChild(nav);
+
+    // 月の合計（同じ日に2店行ったら、日数は1日・店の回数はそれぞれ1回）
+    var cnt = {};
+    inMonth.forEach(function (d) { Object.keys(all[d]).forEach(function (s) { cnt[s] = (cnt[s] || 0) + 1; }); });
+    var sum = document.createElement('p');
+    sum.className = 'cal-sum';
+    sum.appendChild(textEl('b', '', 'この月 ' + inMonth.length + '日'));
+    sum.appendChild(textEl('span', '', '　' + y + '年の記録 ' + days.filter(function (d) { return +d.slice(0, 4) === y; }).length + '日'));
+    if (inMonth.length) {
+      var cl = document.createElement('span');
+      cl.className = 'cal-cnt';
+      REC_STORES.filter(function (s) { return cnt[s]; }).forEach(function (s) {
+        cl.appendChild(textEl('span', '', CAL_SHORT[s] + ' ' + cnt[s] + '回'));
+      });
+      sum.appendChild(cl);
+    }
+    cal.appendChild(sum);
+
+    var grid = document.createElement('div');
+    grid.className = 'cal-grid';
+    WEEKDAYS.forEach(function (w, i) { grid.appendChild(textEl('span', 'cal-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), w)); });
+    var lead = new Date(y, mo - 1, 1).getDay(), n = new Date(y, mo, 0).getDate();
+    for (var e = 0; e < lead; e++) grid.appendChild(textEl('span', 'cal-d none', ''));
+    for (var k = 1; k <= n; k++) (function (k) {
+      var iso = calYm + '-' + ('0' + k).slice(-2), w = (lead + k - 1) % 7, st = all[iso];
+      var c = document.createElement(st ? 'button' : 'span');
+      c.className = 'cal-d' + (st ? ' went' : '') + (iso === today ? ' today' : '') + (w === 0 ? ' sun' : w === 6 ? ' sat' : '');
+      c.appendChild(textEl('i', '', String(k)));
+      if (st) {
+        storesOf(st).forEach(function (s) { c.appendChild(calChip(s)); });
+        c.setAttribute('aria-label', formatMDW(iso) + ' ' + storesOf(st).map(storeName).join('・'));
+        c.addEventListener('click', function () { selectCalDay(iso); });
+      }
+      grid.appendChild(c);
+    })(k);
+    cal.appendChild(grid);
+    box.appendChild(cal);
+
+    // その月の行った日の一覧（新しい順）
+    if (!inMonth.length) { box.appendChild(textEl('p', 'rec-msg', 'この月の記録はありません。')); return; }
+    var list = document.createElement('div'), need = [];
+    list.className = 'cal-list';
+    inMonth.slice().reverse().forEach(function (d) {
+      var row = document.createElement('div');
+      row.className = 'cal-row' + (d === calSel ? ' sel' : '');
+      row.dataset.date = d;
+      var items = DB.problems.filter(function (p) { return p.date === d; });
+      var h = document.createElement('div');
+      h.className = 'cal-rh';
+      h.appendChild(textEl('b', '', formatMDW(d)));
+      var sts = document.createElement('div');
+      sts.className = 'cal-st';
+      storesOf(all[d]).forEach(function (s) {
+        var ln = document.createElement('div'), note = calNote(s, d);
+        ln.appendChild(calChip(s, true));
+        if (note) ln.appendChild(textEl('small', '', note));
+        sts.appendChild(ln);
+      });
+      h.appendChild(sts);
+      row.appendChild(h);
+      if (items.length) {
+        var g = document.createElement('div');
+        g.className = 'cal-ph';
+        items.forEach(function (p) {
+          var ph = document.createElement('button'), img = document.createElement('img');
+          ph.className = 'ph';
+          img.alt = storeName(p.store) + ' ' + gradeLabel(p);
+          img.dataset.thumb = p.id;
+          var t = thumbMem[p.id] || lsGet(LS_TH + p.id);
+          if (t) { thumbMem[p.id] = t; img.src = t; } else need.push(p.id);
+          ph.appendChild(img);
+          if (isMarkRec(p)) thumbDots(ph, p);
+          ph.addEventListener('click', function () { openEdit(p); });
+          g.appendChild(ph);
+        });
+        row.appendChild(g);
+      }
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    if (!$('calView').hidden) loadThumbs(need);
+  }
+  function storesOf(o) {
+    return Object.keys(o).sort(function (a, b) { return REC_STORES.indexOf(a) - REC_STORES.indexOf(b); });
+  }
+  // 一覧の店名の横：全部登れたグレード、またはその日に付けた丸の数
+  function calNote(store, d) {
+    var best = '', marks = [];
+    DB.problems.forEach(function (p) {
+      if (p.store !== store) return;
+      if (isMarkRec(p)) marks = marks.concat(readMarks(p).m.filter(function (k) { return k[0] === d; }));
+      else if (p.date === d && gradeIdx(p.grade) > gradeIdx(best)) best = p.grade;
+    });
+    return best ? '全部登れた ' + best : markSummary(countMarks(marks)).replace(/(一撃|2回以上|×)(\d+)/g, '$1 $2個');
+  }
+  function selectCalDay(iso) {
+    calSel = iso;
+    var rows = document.querySelectorAll('.cal-row');
+    for (var i = 0; i < rows.length; i++) {
+      var on = rows[i].dataset.date === iso;
+      rows[i].classList.toggle('sel', on);
+      if (on) rows[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
   // ---- タブの切り替え ----
   var tabBtns = document.querySelectorAll('.tabs button');
   for (var ti = 0; ti < tabBtns.length; ti++) tabBtns[ti].addEventListener('click', function () {
@@ -1127,6 +1326,8 @@ input,select,textarea{font-size:max(16px,1em)!important}
     for (var j = 0; j < tabBtns.length; j++) tabBtns[j].classList.toggle('on', tabBtns[j] === this);
     $('routeView').hidden = v !== 'routeView';
     $('recView').hidden = v !== 'recView';
+    $('calView').hidden = v !== 'calView';
+    if (v === 'calView') { calYm = ''; calSel = ''; } // 開くたびに今月から
     document.body.scrollTop = 0;
     if (v === 'routeView') fitToScreen(); else { document.body.classList.remove('compact', 'tight', 'tight2'); renderRec(); }
   });
