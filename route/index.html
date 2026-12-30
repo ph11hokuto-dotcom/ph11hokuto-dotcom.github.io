@@ -217,8 +217,7 @@
   .cal-c[data-store="asakusa"] { background: #ffd083; }
   .cal-c[data-store="takadanobaba"] { background: #a8d0ff; }
   .cal-c[data-store="shinjuku"] { background: #cdb8ff; }
-  .cal-c[data-store="energy"] { background: #9fe0dc; }
-  .cal-c[data-store="walrus"] { background: #dccbb5; }
+  .cal-c[data-store="other"] { background: #9fe0dc; }
   .cal-list { background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
   .cal-row { padding: 10px 14px; }
   .cal-row + .cal-row { border-top: 1px solid #f3dfe7; }
@@ -1168,7 +1167,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
   }
 
   // ---- カレンダー（2026-12-30 追加）。記録（写真・行った日・丸の日付）から行った日を集めて見せるだけ ----
-  var CAL_SHORT = { omiya: '大宮', ikebukuro: '池袋', asakusa: '浅草', takadanobaba: '馬場', shinjuku: '新宿', energy: '中浦和', walrus: '久喜' };
+  var CAL_SHORT = { omiya: '大宮', ikebukuro: '池袋', asakusa: '浅草', takadanobaba: '馬場', shinjuku: '新宿', other: 'その他' };
   var calYm = '', calSel = '';
   // { '2026-12-27': { omiya: 1, … } }
   function allVisits() {
@@ -1185,9 +1184,14 @@ input,select,textarea{font-size:max(16px,1em)!important}
     var p = ym.split('-');
     return isoOf(new Date(+p[0], +p[1] - 1 + n, 1)).slice(0, 7);
   }
+  // ノボロック以外（REC_ONLY の店）は、マス・合計・色では「その他」にまとめる。一覧だけ店の名前を出す
+  function calKey(s) { return REC_ONLY[s] ? 'other' : s; }
+  function calKeys(o) {
+    return storesOf(o).map(calKey).filter(function (k, i, a) { return a.indexOf(k) === i; });
+  }
   function calChip(store, full) {
-    var c = textEl('span', 'cal-c', full ? storeName(store) : (CAL_SHORT[store] || storeName(store)));
-    c.dataset.store = store;
+    var c = textEl('span', 'cal-c', full ? storeName(store) : CAL_SHORT[store]);
+    c.dataset.store = calKey(store);
     return c;
   }
   function renderCal() {
@@ -1218,7 +1222,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
 
     // 月の合計（同じ日に2店行ったら、日数は1日・店の回数はそれぞれ1回）
     var cnt = {};
-    inMonth.forEach(function (d) { Object.keys(all[d]).forEach(function (s) { cnt[s] = (cnt[s] || 0) + 1; }); });
+    inMonth.forEach(function (d) { Object.keys(all[d]).forEach(function (s) { var k = calKey(s); cnt[k] = (cnt[k] || 0) + 1; }); });
     var sum = document.createElement('p');
     sum.className = 'cal-sum';
     sum.appendChild(textEl('b', '', 'この月 ' + inMonth.length + '日'));
@@ -1226,7 +1230,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
     if (inMonth.length) {
       var cl = document.createElement('span');
       cl.className = 'cal-cnt';
-      REC_STORES.filter(function (s) { return cnt[s]; }).forEach(function (s) {
+      STORE_ORDER.concat('other').filter(function (s) { return cnt[s]; }).forEach(function (s) {
         cl.appendChild(textEl('span', '', CAL_SHORT[s] + ' ' + cnt[s] + '回'));
       });
       sum.appendChild(cl);
@@ -1244,7 +1248,7 @@ input,select,textarea{font-size:max(16px,1em)!important}
       c.className = 'cal-d' + (st ? ' went' : '') + (iso === today ? ' today' : '') + (w === 0 ? ' sun' : w === 6 ? ' sat' : '');
       c.appendChild(textEl('i', '', String(k)));
       if (st) {
-        storesOf(st).forEach(function (s) { c.appendChild(calChip(s)); });
+        calKeys(st).forEach(function (s) { c.appendChild(calChip(s)); });
         c.setAttribute('aria-label', formatMDW(iso) + ' ' + storesOf(st).map(storeName).join('・'));
         c.addEventListener('click', function () { selectCalDay(iso); });
       }
